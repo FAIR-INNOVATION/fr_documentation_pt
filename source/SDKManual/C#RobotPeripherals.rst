@@ -986,50 +986,54 @@ Obter Estado de Ativação da Execução LUA na Extremidade
     */
     int GetAxleLuaEnableStatus(ref int status);
 
-Definir os tipos de dispositivo de extremidade habilitados para LUA
-+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Definição do tipo de ativação de dispositivos terminais LUA
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 .. code-block:: c#
     :linenos:
 
     /**
-    * @brief Define os tipos de dispositivo de extremidade habilitados para o LUA
-    * @param [in] forceSensorEnable Status de habilitação do sensor de força, 0-desabilitado; 1-habilitado
-    * @param [in] gripperEnable Status de habilitação da garra, 0-desabilitado; 1-habilitado
-    * @param [in] IOEnable Status de habilitação do dispositivo IO, 0-desabilitado; 1-habilitado
-    * @param [in] dexhandEnable Status de habilitação da mão destra, 0-desabilitado; 1-habilitado
-    * @return  Código de erro
+    * @brief Define o tipo de ativação de dispositivos terminais LUA
+    * @param [in] forceSensorEnable Estado de ativação do sensor de força, 0-não ativado; 1-ativado
+    * @param [in] gripperEnable Estado de ativação da garra, 0-não ativado; 1-ativado
+    * @param [in] IOEnable Estado de ativação do dispositivo IO, 0-não ativado; 1-ativado
+    * @param [in] dexhandEnable Estado de ativação do dispositivo mão dextra, 0-não ativado; 1-ativado
+    * @param [in] suckerEnable Estado de ativação do dispositivo ventosa terminal, 0-não ativado; 1-ativado;
+    * Padrão -1: quando não passado ou passado como -1, é enviado com os quatro parâmetros originais, compatível com controladores não atualizados
+    * @return Código de erro
     */
-    public int SetAxleLuaEnableDeviceType(int forceSensorEnable, int gripperEnable, int IOEnable, int dexhandEnable)
+    public int SetAxleLuaEnableDeviceType(int forceSensorEnable, int gripperEnable, int IOEnable, int dexhandEnable, int suckerEnable = -1)
 
-Obter os tipos de dispositivo de extremidade habilitados para LUA
-+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Obtenção do tipo de ativação de dispositivos terminais LUA
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 .. code-block:: c#
     :linenos:
 
     /**
-    * @brief Obtém os tipos de dispositivo de extremidade habilitados para o LUA
-    * @param [out] forceSensorEnable Status de habilitação do sensor de força, 0-desabilitado; 1-habilitado
-    * @param [out] gripperEnable Status de habilitação da garra, 0-desabilitado; 1-habilitado
-    * @param [out] IOEnable Status de habilitação do dispositivo IO, 0-desabilitado; 1-habilitado
-    * @param [out] dexhandEnable Status de habilitação da mão destra, 0-desabilitado; 1-habilitado
-    * @return  Código de erro
+    * @brief Obtém o tipo de ativação de dispositivos terminais LUA (incluindo ventosa terminal)
+    * @param [out] forceSensorEnable Estado de ativação do sensor de força, 0-não ativado; 1-ativado
+    * @param [out] gripperEnable Estado de ativação da garra, 0-não ativado; 1-ativado
+    * @param [out] IOEnable Estado de ativação do dispositivo IO, 0-não ativado; 1-ativado
+    * @param [out] dexhandEnable Estado de ativação do dispositivo mão dextra, 0-não ativado; 1-ativado
+    * @param [out] suckerEnable Estado de ativação do dispositivo ventosa terminal, 0-não ativado; 1-ativado
+    * @return Código de erro
     */
-    public int GetAxleLuaEnableDeviceType(ref int forceSensorEnable, ref int gripperEnable, ref int IOEnable, ref int dexhandEnable)
+    public int GetAxleLuaEnableDeviceType(ref int forceSensorEnable, ref int gripperEnable, ref int IOEnable, ref int dexhandEnable, ref int suckerEnable)
 
-Obter os dispositivos de extremidade atualmente configurados
-+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Obtenção dos dispositivos terminais atualmente configurados
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 .. code-block:: c#
     :linenos:
 
     /**
-    * @brief Obtém os dispositivos de extremidade atualmente configurados
-    * @param [out] forceSensorEnable Número do dispositivo de sensor de força habilitado, 0-desabilitado; 1-habilitado
-    * @param [out] gripperEnable Número do dispositivo de garra habilitado, 0-desabilitado; 1-habilitado
-    * @param [out] IODeviceEnable Número do dispositivo IO habilitado, 0-desabilitado; 1-habilitado
-    * @param [out] decHandEnable Número do dispositivo de mão destra habilitado, 0-desabilitado; 1-habilitado
-    * @return  Código de erro
+    * @brief Obtém os dispositivos terminais atualmente configurados (incluindo ventosa terminal)
+    * @param [out] forceSensorEnable Número do dispositivo ativado do sensor de força, 0-não ativado; 1-ativado
+    * @param [out] gripperEnable Número do dispositivo ativado da garra, 0-não ativado; 1-ativado
+    * @param [out] IODeviceEnable Número do dispositivo ativado IO, 0-não ativado; 1-ativado
+    * @param [out] decHandEnable Número do dispositivo ativado mão dextra, 0-não ativado; 1-ativado
+    * @param [out] suckerEnable Número do dispositivo ativado ventosa terminal, 0-não ativado; 1-ativado (itens 40~47 da string separada por vírgulas)
+    * @return Código de erro
     */
-    public int GetAxleLuaEnableDevice(ref int[] forceSensorEnable, ref int[] gripperEnable, ref int[] IODeviceEnable, ref int[] decHandEnable)
+    public int GetAxleLuaEnableDevice(ref int[] forceSensorEnable, ref int[] gripperEnable, ref int[] IODeviceEnable, ref int[] decHandEnable, ref int[] suckerEnable)
 
 Definir as funções de controle de ação da garra habilitadas
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -2426,4 +2430,211 @@ Exemplo de código de configuração e movimento da mão destra no efetuador fin
         }
 
         Console.WriteLine("Teste concluído (definição/leitura de chaves de função + ativação + 10 movimentos alternados).");
+    }    
+
+Definição da ativação dos códigos de função de controle da ação da ventosa terminal
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Define a ativação dos códigos de função de controle da ação da ventosa terminal
+    * @param [in] id Número da estação
+    * @param [in] func Array de códigos de função, comprimento 16, índices 0~15 correspondem a Bit0~Bit15:
+    * 0-inicialização da ventosa; 1-definir vácuo máximo do canal um; 2-definir vácuo mínimo do canal um;
+    * 3-definir vácuo máximo do canal dois; 4-definir vácuo mínimo do canal dois; 5-ler estado do canal um; 6-ler estado do canal dois;
+    * 7-ler estado de inicialização; 8-ler código de falha; 9-ler vácuo real do canal um; 10-ler vácuo real do canal dois;
+    * 11-ativação do controle do canal um; 12-ativação do controle do canal dois;
+    * Cada item: 0-não ativado; 1-ativado
+    * @return Código de erro
+    */
+    public int SetAxleSuckerFunc(int id, int[] func)
+
+Obtenção dos códigos de função de controle da ação da ventosa terminal
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Obtém os códigos de função de controle da ação da ventosa terminal
+    * @param [in] id Número da estação
+    * @param [out] func Array de códigos de função, comprimento 16, índices 0~15 correspondem a Bit0~Bit15, significado igual a SetAxleSuckerFunc
+    * @return Código de erro
+    */
+    public int GetAxleSuckerFunc(int id, ref int[] func)
+
+Definição dos parâmetros de controle da ventosa terminal
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Define os parâmetros de controle da ventosa terminal
+    * @param [in] id Número da estação
+    * @param [in] channel Ativação do canal, comprimento 4: channel[0]=1-ativado, 0-não ativado (índices 0-3 correspondem ao canal 1-canal 4)
+    * @param [in] minPress Vácuo mínimo, comprimento 4
+    * @param [in] maxPress Vácuo máximo (código de erro da ventosa), comprimento 4
+    * @param [in] time Tempo de timeout (ms)
+    * @return Código de erro
+    */
+    public int SetAxleSuckerCtrl(int id, int[] channel, int[] minPress, int[] maxPress, int time)
+
+Ativação/reinício da ventosa
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Ativação/reinício da ventosa
+    * @param [in] id Número da estação
+    * @param [in] act 1-ativar; 0-reiniciar
+    * @return Código de erro
+    */
+    public int SetAxleSuckerAct(int id, int act)
+
+Obtenção do estado da ventosa terminal
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Obtém o estado da ventosa terminal
+    * @param [in] channel Canal da ventosa; 0-3 (correspondentes ao canal 1-canal 4)
+    * @param [out] enable Estado de ativação
+    * @param [out] done Estado de conclusão da sucção
+    * @param [out] vacuumValue Valor de vácuo
+    * @param [out] error Código de erro da ventosa
+    * @return Código de erro
+    */
+    public int GetAxleSuckerState(int channel, ref int enable, ref int done, ref int vacuumValue, ref int error)
+
+Aguardar o sinal de conclusão da sucção da ventosa terminal
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Aguarda o sinal de conclusão da sucção da ventosa terminal
+    * @param [in] channel Canal da ventosa; 0-3 (correspondentes ao canal 1-canal 4)
+    * @param [in] timeout Tempo de timeout (ms), -1 significa aguardar para sempre
+    * @param [in] state Estado: 0-nenhum objeto sugado; 1-objeto sugado; 2-objeto destacado
+    * @param [in] strategy Estratégia de timeout: 0-erro e parada; 1-continuar em execução
+    * @return Código de erro
+    */
+    public int WaitAxleSuckerState(int channel, int timeout, int state, int strategy)
+
+Exemplo de código da interface da ventosa terminal
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c#
+    :linenos:
+
+    public void TestAxleSucker()
+    {
+        JointPos j1 = new JointPos(168.610, -49.414, 19.171, -59.520, -90.466, -9.516);
+        JointPos j2 = new JointPos(168.610, -53.606, 31.351, -67.508, -90.466, -9.516);
+        DescPose d1 = new DescPose(725.139, -42.866, 573.293, 179.690, -0.420, -91.872);
+        DescPose d2 = new DescPose(725.147, -42.866, 543.279, 179.689, -0.421, -91.872);
+        ExaxisPos ex = new ExaxisPos(0.0f, 0.0f, 0.0f, 0.0f);
+        DescPose zeroOff = new DescPose(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+
+        int rtn;
+        int id = 1;                                 // Número da estação
+
+        // Ativação do dispositivo terminal: ativar a ventosa terminal e reler para confirmar (quando o parâmetro da ventosa não é passado, ainda é enviado com os quatro parâmetros originais)
+        int forceEn = 0;
+        int gripEn = 0;
+        int ioEn = 0;
+        int dexEn = 0;
+        int suckEn = 0;
+        rtn = robot.GetAxleLuaEnableDeviceType(ref forceEn, ref gripEn, ref ioEn, ref dexEn, ref suckEn);
+        Console.WriteLine($"GetAxleLuaEnableDeviceType rtn={rtn}, force={forceEn}, gripper={gripEn}, io={ioEn}, dexhand={dexEn}, sucker={suckEn}");
+
+        rtn = robot.SetAxleLuaEnableDeviceType(forceEn, gripEn, ioEn, dexEn, 1);
+        Console.WriteLine($"SetAxleLuaEnableDeviceType(sucker=1): {rtn}");
+
+        rtn = robot.GetAxleLuaEnableDeviceType(ref forceEn, ref gripEn, ref ioEn, ref dexEn, ref suckEn);
+        Console.WriteLine($"GetAxleLuaEnableDeviceType(after set) rtn={rtn}, sucker={suckEn}");
+
+        int[] forceArr = new int[8];
+        int[] gripperArr = new int[8];
+        int[] ioArr = new int[8];
+        int[] dexArr = new int[8];
+        int[] suckArr = new int[8];
+        rtn = robot.GetAxleLuaEnableDevice(ref forceArr, ref gripperArr, ref ioArr, ref dexArr, ref suckArr);
+        Console.WriteLine($"GetAxleLuaEnableDevice rtn={rtn}, sucker=[{string.Join(",", suckArr)}]");
+
+        // O array de códigos de função func[0]~func[12] corresponde a Bit0~Bit12, todos ativados
+        // Entre eles, func[11]=Bit11-ativação do controle do canal um, func[12]=Bit12-ativação do controle do canal dois
+        int[] suckerFunc = new int[16];
+        for (int i = 0; i <= 12; i++)
+        {
+            suckerFunc[i] = 1;
+        }
+        rtn = robot.SetAxleSuckerFunc(id, suckerFunc);
+        Console.WriteLine($"SetAxleSuckerFunc: {rtn}");
+
+        // Relê os 16 códigos de função: func[11]/func[12] são a ativação do controle do canal um/canal dois
+        int[] funcValue = new int[16];
+        rtn = robot.GetAxleSuckerFunc(id, ref funcValue);
+        Console.WriteLine($"GetAxleSuckerFunc rtn={rtn}, value=[{string.Join(",", funcValue)}]");
+
+        rtn = robot.SetAxleSuckerAct(id, 0);        // 0-reiniciar
+        Console.WriteLine($"SetAxleSuckerAct(0): {rtn}");
+
+
+        rtn = robot.SetAxleSuckerAct(id, 1);        // 1-ativar
+        Console.WriteLine($"SetAxleSuckerAct(1): {rtn}");
+
+        Thread.Sleep(2000);
+        rtn = robot.MoveL(j2, d2, 0, 0, 100, 100, 100, -1, 0, ex, 0, 0, zeroOff, 100, 0, 0, 10);
+        Console.WriteLine($"moveL errcode:{rtn}");
+        int[] channel = { 1, 1, 0, 0 };               // 1-ativado; 0-não ativado
+        int[] minPress = { 60, 60, 0, 0 };            // Vácuo mínimo
+        int[] maxPress = { 70, 70, 0, 0 };            // Vácuo máximo
+        rtn = robot.SetAxleSuckerCtrl(id, channel, minPress, maxPress, 6000);
+        Console.WriteLine($"SetAxleSuckerCtrl: {rtn}");
+
+        // Aguarda o canal 1 (channel=0) sugar um objeto:
+        rtn = robot.WaitAxleSuckerState(0, 6000, 1, 0);
+        // Aguarda o canal 2 (channel=1) sugar um objeto:
+        rtn = robot.WaitAxleSuckerState(1, 6000, 1, 0);
+        Console.WriteLine($"WaitAxleSuckerState: {rtn}");
+
+        int count = 10;
+        for (int i = 0; i < count; i++)
+        {
+            // channel 0~3 correspondem em ordem ao canal 1~canal 4; aqui são impressos os dados dos dois primeiros canais
+            for (int ch = 0; ch < 2; ch++)
+            {
+                int enable = 0;
+                int done = 0;
+                int vacuumValue = 0;
+                int error = 0;
+                rtn = robot.GetAxleSuckerState(ch, ref enable, ref done, ref vacuumValue, ref error);
+                Console.WriteLine($"[{i + 1}/{count}] Canal{ch + 1}(channel={ch}) rtn={rtn}, enable={enable}, done={done}, vacuumValue={vacuumValue}, error={error}");
+            }
+            Thread.Sleep(500);
+            Console.WriteLine($"00000: {rtn}");
+        }
+        Console.WriteLine($"11111111: {rtn}");
+        rtn = robot.MoveL(j1, d1, 0, 0, 100, 100, 100, -1, 0, ex, 0, 0, zeroOff, 100, 0, 0, 10);
+        Console.WriteLine($"moveL errcode:{rtn}");
+        // Fecha os canais após a espera: o valor original de channel é {1,1,0,0} (ativado), portanto deve ser reatribuído para tudo desligado
+        channel = new int[] { 0, 0, 0, 0 };
+        rtn = robot.SetAxleSuckerCtrl(id, channel, minPress, maxPress, 8000);
+        Console.WriteLine($"SetAxleSuckerCtrl(fechar canais após a espera): {rtn}");
+
+        // Aguarda o canal 1 (channel=0) liberar o objeto:
+        rtn = robot.WaitAxleSuckerState(0, 6000, 0, 0);
+        // Aguarda o canal 2 (channel=1) liberar o objeto:
+        rtn = robot.WaitAxleSuckerState(1, 6000, 0, 0);
+        Console.WriteLine($"WaitAxleSuckerState: {rtn}");
+
     }    

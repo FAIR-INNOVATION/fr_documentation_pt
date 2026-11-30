@@ -2627,421 +2627,613 @@ Conforme mostrado na figura abaixo, o tipo de controle padrão para instruções
 
 .. centered:: Figura 8.6-49 Gerar Programa de Soldagem
 
-Anexo 1: Protocolo de Comunicação UDP do Robô
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Adaptação de comunicação da máquina de solda Miller
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Visão geral
++++++++++++++++++++++++++++++++++++++
+Este manual do usuário explica usando como exemplo a máquina de solda a arco Miller Auto Deltaweld atualmente já adaptada. O robô realiza o controle de soldagem através do "Protocolo de comunicação digital UDP"; o robô FAIR em si não aciona diretamente a máquina de solda Miller, mas faz a intermediação através de um PLC. O robô envia periodicamente os parâmetros de processo e as variáveis de estado ao PLC via protocolo UDP; o PLC converte esses dados nas palavras de montagem EtherNet/IP exigidas pela máquina de solda e as grava na máquina de solda, enquanto lê de volta os valores reais e o estado da máquina de solda e os retorna ao robô no mesmo quadro UDP. A cadeia completa é a seguinte: controlador do robô—UDP—PLC—EtherNet/IP—fonte de alimentação Miller Auto Deltaweld. Essencialmente, o robô comunica-se via UDP com o PLC; o robô transmite os dados de controle ao PLC via comunicação UDP, e o PLC controla ainda mais a máquina de solda via EIP, enquanto o PLC coleta os parâmetros reais de feedback da soldagem Miller e os envia de volta ao robô.
+
+Em comparação com a máquina de solda original com "Protocolo de comunicação digital UDP", as principais diferenças desta vez são quatro: primeiro, foram adicionados dois itens de configuração, tipo de máquina de solda e fabricante da máquina de solda, para distinguir a propriedade e o significado das áreas de dados; segundo, no quadro UDP foi reservada uma seção de palavras de dados personalizadas configuráveis, usada para enviar velocidade de alimentação do arame, comprimento do arco, controle do arco e número do slot do programa; terceiro, o parâmetro de configuração LUA da máquina de solda Miller foi alterado de "corrente mais tensão" para "velocidade de alimentação do arame mais tensão ou comprimento do arco"; quarto, foram adicionados o feedback de estado da velocidade real de alimentação do arame e vários códigos de falha dedicados. Os demais itens de configuração são completamente consistentes com a configuração original de comunicação da máquina de solda baseada em UDP. O conteúdo do protocolo de comunicação UDP do robô está apresentado no Anexo 1.
+
+Configuração do tipo de máquina de solda e do fabricante
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Em comparação com a máquina de solda UDP original, a adaptação da máquina de solda Miller adiciona dois itens de configuração, tipo de máquina de solda e fabricante da máquina de solda, para distinguir a propriedade e o significado das áreas de dados. Quando se selecionam as máquinas de solda Megmeet, OTC ou Panasonic na soldagem a arco, a página e o protocolo originais permanecem inalterados; ao selecionar a máquina de solda Miller, utilizam-se a nova página e o novo protocolo adaptados desta vez.
+
+Tipo de máquina de solda
+********************************************************
+Na página "Configurações iniciais" -> "Periféricos" -> "Máquina de solda", selecione primeiro o tipo de máquina de solda, podendo escolher "Soldagem a arco" ou "Soldagem a laser". Essa seleção determina quem utiliza as duas áreas de dados D242 a D253 e D145 a D159 no quadro UDP: ao selecionar soldagem a laser, essas duas seções seguem as definições originais dos parâmetros de laser; ao selecionar soldagem a arco, essas duas seções tornam-se palavras de dados personalizadas configuráveis.
+
+O tipo de máquina de solda padrão de fábrica é soldagem a arco. Após modificar o tipo de máquina de solda, é necessário entrar novamente na página para confirmar se a exibição dos parâmetros corresponde ao tipo selecionado; a troca de tipo altera os itens de parâmetros e os itens de estado da página.
+
+.. figure:: robot_peripherals/331.png
+   :align: center
+   :width: 6in 
+
+.. centered:: Figura 8.6-50 Página de configuração do tipo de máquina de solda
+
+Fabricante da máquina de solda
+********************************************************
+No tipo soldagem a arco, continue selecionando o fabricante da máquina de solda. A caixa suspensa de fabricante inclui as existentes Megmeet, OTC, Panasonic e a recém-adicionada máquina de solda Miller. Ao selecionar fabricantes diferentes, os nomes dos parâmetros, as unidades e as faixas de valores exibidos na página mudam com o fabricante, e o robô grava o código de fabricante correspondente na palavra D254 do quadro UDP, com base no qual o PLC seleciona as regras de análise.
+
+A convenção do código de fabricante é: máquinas de solda a arco usam 101 a 104, onde 101 é Megmeet, valor padrão de fábrica; máquinas de solda a laser usam 1001. Os valores específicos podem ser consultados no arquivo de configuração; se for necessário verificar com o PLC, prevalecem o nome do fabricante exibido na página e o código no arquivo de configuração.
+
+.. note:: Nota: o tipo de máquina de solda e o fabricante da máquina de solda são dois níveis de configuração. O tipo determina qual área de dados é usada, o fabricante determina quais parâmetros são colocados nessa área de dados e como são interpretados. Ambos devem ser consistentes com a máquina de solda realmente conectada, caso contrário o PLC analisará segundo regras erradas, manifestando-se como parâmetros confusos ou estado que não atualiza.
+
+.. figure:: robot_peripherals/332.png
+   :align: center
+   :width: 4in 
+
+.. centered:: Figura 8.6-51 Página do fabricante da máquina de solda
+
+Configuração de palavras de controle/estado personalizadas UDP
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+Após selecionar a máquina de solda Miller, a página fornece a entrada de configuração "Palavras de controle/estado personalizadas UDP". O sistema pré-configura um mapeamento padrão: os quatro parâmetros de envio ocupam, em ordem, os números de sequência de protocolo 44 a 47, ou seja, D242 a D245; o feedback da velocidade real de alimentação do arame ocupa o número de sequência 47, ou seja, D145.
+
+.. centered:: Tabela 3-1 Configuração padrão das palavras de controle/estado UDP da máquina de solda Miller
+
+.. list-table:: 
+   :widths: 10 10 10 10
+   :header-rows: 1
+   :align: center
+
+   * - Nome
+     - Direção
+     - Nº de sequência do protocolo
+     - Endereço PLC
+
+   * - Velocidade de alimentação do arame
+     - Envio
+     - 44
+     - D242
+
+   * - Comprimento do arco
+     - Envio
+     - 45
+     - D243
+
+   * - Controle do arco
+     - Envio
+     - 46
+     - D244
+
+   * - Número do slot do programa
+     - Envio
+     - 47
+     - D245
+
+   * - Velocidade real de alimentação do arame
+     - Feedback
+     - 47
+     - D145
+
+Todos os mapeamentos podem ser modificados; após a modificação, são gravados no arquivo de configuração e salvos na remoção da energia. As faixas e restrições dos números de sequência de protocolo disponíveis são as seguintes:
+
+- Os números de sequência disponíveis para a direção de envio são de 44 a 55, correspondendo a D242 a D253, num total de 12 palavras.
+- Os números de sequência disponíveis para a direção de feedback são de 47 a 61, correspondendo a D145 a D159, num total de 15 palavras.
+- O intervalo ocupado por qualquer parâmetro deve estar completamente dentro das faixas acima, e os intervalos de quaisquer dois parâmetros não podem se sobrepor.
+- Os parâmetros não configurados não são gravados nos endereços correspondentes; esses endereços mantêm o conteúdo original de outras funções.
+
+Exemplo: altere os quatro parâmetros de envio para 48 a 51, eles ocuparão D246 a D249; altere o feedback da velocidade de alimentação do arame para 61, ele ocupará D159. Após a modificação, é necessário sincronizar com a tabela de análise do lado do PLC, caso contrário o PLC ainda pega os valores das posições antigas.
+
+Clique em "Configurar" para entrar na interface de configuração de palavras personalizadas, selecione para cada parâmetro o número de sequência de protocolo e o método de codificação correspondentes e clique em Salvar. Após concluir a configuração, retorne à página principal da máquina de solda, envie valores na área de depuração e observe se os endereços PLC correspondentes são atualizados em tempo real; modifique os valores dos endereços de feedback no lado do PLC e observe se o feedback da página muda de acordo.
+
+.. figure:: robot_peripherals/333.png
+   :align: center
+   :width: 6in 
+
+.. centered:: Figura 8.6-52 Página de configuração de palavras de controle/estado UDP
+
+Descrição da página da máquina de solda Miller e das funções LUA
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+Após selecionar a máquina de solda Miller, a página foi ajustada com base na página original da máquina de solda: foram adicionados cinco itens de configuração—velocidade de alimentação do arame, tensão de soldagem ou comprimento do arco, controle do arco, número do slot do programa e proibição de soldagem—enquanto o item corrente de soldagem foi ocultado. As páginas dos três fabricantes originais Megmeet, OTC e Panasonic permanecem inalteradas.
+
+O motivo para ocultar a corrente de soldagem é que a máquina de solda Miller não aceita configuração de corrente; seu método de controle é velocidade de alimentação do arame mais tensão ou comprimento do arco, e a corrente de soldagem é determinada conjuntamente pela velocidade de alimentação do arame e pela tensão.
+
+.. centered:: Tabela 4-1 Descrição dos parâmetros específicos da máquina de solda Miller
+  
+.. list-table:: 
+   :widths: 10 10 10
+   :header-rows: 1
+   :align: center
+   
+   * - Parâmetro
+     - Descrição
+     - Grandeza de interação correspondente
+   
+   * - Velocidade de alimentação do arame
+     - Grandeza de controle principal da máquina de solda, determina a velocidade de alimentação do arame
+     - Envio padrão palavra de controle UDP 44
+   
+   * - Tensão de soldagem ou comprimento do arco
+     - O PLC alterna automaticamente significado e unidade conforme o processo atual
+     - Envio padrão palavra de controle UDP 45
+   
+   * - Controle do arco
+     - 25 é o padrão, afeta a dureza/maciez do arco
+     - Envio padrão palavra de controle UDP 46
+   
+   * - Número do slot do programa
+     - Corresponde a 8 programas de soldagem internos da máquina de solda
+     - Envio padrão palavra de controle UDP 47
+   
+   * - Feedback da velocidade de alimentação do arame
+     - Obtém em tempo real o feedback da velocidade de alimentação do arame da máquina de solda
+     - Feedback padrão palavra de estado UDP 47
+   
+   * - Proibição de soldagem
+     - Quando ativado, sem arco, sem alimentação de arame, sem gás
+     - Envio padrão AUX-DO18
+   
+   * - Feedback de estado sinérgico
+     - 0-não sinérgico 1-sinérgico
+     - Obtenção via feedback de estado AUX-DI
+
+Configuração de IO da máquina de solda Miller
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+Selecione a porta de entrada DI do sinal de estado da máquina de solda e a porta de saída DO do sinal de controle da máquina de solda e clique no botão "Configurar". O significado de cada sinal é basicamente consistente com a página original, com dois itens adicionados.
+
+(1) Estado sinérgico DI estendido, padrão -1 não configurado; pode-se selecionar o AUX-DI correspondente para obter o estado sinérgico atual da máquina de solda. No modo não sinérgico a tensão de soldagem entra em vigor; no modo sinérgico o comprimento do arco entra em vigor.
+(2) Configuração de proibição de soldagem DO estendida, padrão AUX-DO18, usada para configurar a função "proibição de soldagem" da máquina de solda Miller. Quando ativada, a máquina de solda não gera arco, não alimenta arame e não fornece gás, permitindo depuração virtual; além disso, após detectar esse DO, o lado do PLC define o DI de sucesso de arco como 1 após o robô enviar o comando "início de arco" e define o DI como 0 após enviar o comando "parada de arco".
+
+.. figure:: robot_peripherals/334.png
+   :align: center
+   :width: 4in 
+
+.. centered:: Figura 8.6-54 Página de configuração de IO da máquina de solda Miller
+
+Página de depuração e feedback de estado da máquina de solda Miller
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+Os parâmetros da máquina de solda Miller diferem bastante das máquinas de solda atualmente adaptadas ao robô, portanto a página de depuração da máquina de solda apresenta algumas mudanças em relação à página original. Primeiramente, a máquina de solda Miller atualmente não suporta a configuração dos parâmetros de processo da máquina de solda no lado do robô; o número do parâmetro de processo não é selecionável e é fixo em 0. O usuário pode configurar o grupo de parâmetros de processo no lado da máquina de solda enviando o número do slot do programa (os parâmetros de processo da página original não são afetados; são afetados apenas quando a máquina de solda Miller é selecionada). Em segundo lugar, foram adicionadas as configurações de depuração para "proibição de soldagem", "velocidade de alimentação do arame" e "número do slot do programa"; após confirmar que a configuração de IO e a configuração das palavras de controle UDP correspondem ao programa do PLC, é possível enviar e verificar diretamente na página de depuração. Os demais comandos de depuração como "início/parada de arco", "alimentação de arame para frente", "alimentação de arame para trás", "fornecimento de gás" são consistentes com a página original.
+
+.. figure:: robot_peripherals/335.png
+   :align: center
+   :width: 4in 
+
+.. centered:: Figura 8.6-55 Página de depuração da máquina de solda Miller
+
+O lado direito da página exibe o estado em tempo real da máquina de solda, incluindo tensão real, corrente real, velocidade real de alimentação do arame, estado sinérgico, fabricante da máquina de solda e tipo de comunicação. Entre eles, a velocidade real de alimentação do arame foi adicionada desta vez, usada para exibir a velocidade de alimentação do arame atualmente em feedback; o estado sinérgico é um indicador somente leitura que indica se o estado de processo atual é sinérgico ou não sinérgico.
+
+.. figure:: robot_peripherals/336.png
+   :align: center
+   :width: 3in 
+
+.. centered:: Figura 8.6-56 Página de feedback de estado da máquina de solda Miller
+
+Descrição do programa LUA da máquina de solda Miller
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+Após concluir a configuração dos parâmetros e a depuração da máquina de solda Miller, é possível escrever programas LUA através de "Programa de ensino" -> "Programação de programa" -> "Soldagem" -> "Protocolo de comunicação digital (UDP)" usando funções LUA. Atualmente apenas o Protocolo de comunicação digital (UDP) é suportado; outros métodos de comunicação ainda não são suportados. Os programas LUA atualmente suportados para a máquina de solda Miller incluem: "Início de arco", "Parada de arco", "Tensão de soldagem", "Velocidade de alimentação do arame de soldagem", "Comprimento do arco de soldagem", "Valor de controle do arco de soldagem", "Fornecimento de gás", "Fechamento de gás", "Alimentação de arame para frente", "Parar alimentação de arame para frente", "Alimentação de arame para trás", "Parar alimentação de arame para trás", "Modo de controle da máquina de solda", "Número do slot do programa da máquina de solda", "Início da proibição de soldagem da máquina de solda", "Parada da proibição de soldagem da máquina de solda".
+
+.. figure:: robot_peripherals/337.png
+   :align: center
+   :width: 6in 
+
+.. centered:: Figura 8.6-57 Programa LUA da máquina de solda Miller
+
+Anexo 1: Protocolo de comunicação UDP do robô
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. warning:: 
-  1) Método de verificação CRC: Usa a verificação Modbus 16, mas apenas os 8 bits baixos são usados para verificação. Área de dados verificada: D100-D176, D200-D273.
+  1) Método de verificação CRC: é utilizada a verificação modbus 16, mas apenas os 8 bits inferiores são usados para verificação das áreas de dados D100-D176, D200-D273.
 
-  2) Rastreamento de arco: O feedback de corrente real é o valor analógico de 0-4095 obtido pelo CLP a partir da corrente real da fonte de solda, transmitido para o canal analógico 0 do protocolo de dados UDP, que é D168.
+  2) Rastreamento de arco: a retroalimentação de corrente real converte a corrente real da máquina de solda obtida pelo PLC em uma quantidade analógica de 0-4095 e a transmite ao canal analógico 0 do protocolo de dados UDP, ou seja, D168.
 
-  3) Lógica de conversão de velocidade: Velocidade enviada pelo robô (unidade mm/s) V ÷ Passo × 60 = V';
+  3) Lógica de conversão de velocidade: velocidade de envio do robô (unidade mm/s) V÷passo×60=V';
 
-    O CLP converte a velocidade enviada pelo robô V' × Resolução do codificador ÷ 60 = V" unidade (pulsos/s).
+    O PLC converte a velocidade de envio do robô: V'×resolução do encoder÷60=V" unidade (pulsos/s).
 
-Controlador do Robô -> CLP
-+++++++++++++++++++++++++++++++++++++++
+Controlador do robô -> PLC
+++++++++++++++++++++++
 
 .. list-table:: 
    :widths: 10 10 10 10 20
    :header-rows: 1
    :align: center
 
-   * - Nº
-     - Endereço do Registrador
-     - Tipo de Dado
-     - Valor do Dado
-     - Nome da Variável
+   * - N.º
+     - Endereço do registro
+     - Tipo de dado
+     - Valor do dado
+     - Nome da variável
 
    * - 1
      - D199
      - INT
      - 0x5A5A
-     - Cabeçalho do Quadro
+     - Cabeçalho do frame
 
    * - 2
      - D200
      - INT
      - 
-     - Palavra de Controle do Motor 1
+     - Palavra de controle do motor 1#
 
    * - 3
      - D201
      - DINT
      - 
-     - Entrada de Posição Alvo do Motor 1
+     - Entrada de posição alvo 1#
 
    * - 4
      - D202
      - DINT
      - 
-     - Entrada de Posição Alvo do Motor 1
+     - Entrada de posição alvo 1#
 
    * - 5
      - D203
      - INT
      - 
-     - Palavra de Controle de Retorno à Origem do Motor 1
+     - Palavra de controle de homing 1#
 
    * - 6
      - D204
      - DINT
      - 
-     - Entrada de Velocidade Alta de Retorno à Origem do Motor 1
+     - Entrada de alta velocidade de homing 1#
 
    * - 7
      - D205
      - DINT
      - 
-     - Entrada de Velocidade Alta de Retorno à Origem do Motor 1
+     - Entrada de alta velocidade de homing 1#
 
    * - 8
      - D206
      - DINT
      - 
-     - Entrada de Velocidade Baixa de Retorno à Origem do Motor 1
+     - Entrada de baixa velocidade de homing 1#
 
    * - 9
      - D207
      - DINT
      - 
-     - Entrada de Velocidade Baixa de Retorno à Origem do Motor 1
+     - Entrada de baixa velocidade de homing 1#
 
    * - 10
      - D208
      - DINT
      - 
-     - Deslocamento de Posição (reservado)
+     - Offset de posição 1# (reservado)
 
    * - 11
      - D209
      - DINT
      - 
-     - Deslocamento de Posição (reservado)
+     - Offset de posição 1# (reservado)
 
    * - 12
      - D210
      - DINT
      - 
-     - Deslocamento de Velocidade (reservado)
+     - Offset de velocidade 1# (reservado)
 
    * - 13
      - D211
      - DINT
      - 
-     - Deslocamento de Velocidade (reservado)
+     - Offset de velocidade 1# (reservado)
 
    * - 14
      - D212
      - DINT
      - 
-     - Deslocamento de Torque (reservado)
+     - Offset de torque 1# (reservado)
 
    * - 15
      - D213
      - DINT
      - 
-     - Deslocamento de Torque (reservado)
+     - Offset de torque 1# (reservado)
 
    * - 16
      - D214
      - INT
      - 
-     - Palavra de Controle do Motor 2
+     - Palavra de controle do motor 2#
 
    * - 17
      - D215
      - DINT
      - 
-     - Entrada de Posição Alvo do Motor 2
+     - Entrada de posição alvo 2#
 
    * - 18
      - D216
      - DINT
      - 
-     - Entrada de Posição Alvo do Motor 2
+     - Entrada de posição alvo 2#
 
    * - 19
      - D217
      - INT
      - 
-     - Palavra de Controle de Retorno à Origem do Motor 2
+     - Palavra de controle de homing 2#
 
    * - 20
      - D218
      - DINT
      - 
-     - Entrada de Velocidade Alta de Retorno à Origem do Motor 2
+     - Entrada de alta velocidade de homing 2#
 
    * - 21
      - D219
      - DINT
      - 
-     - Entrada de Velocidade Alta de Retorno à Origem do Motor 2
+     - Entrada de alta velocidade de homing 2#
 
    * - 22
      - D220
      - DINT
      - 
-     - Entrada de Velocidade Baixa de Retorno à Origem do Motor 2
+     - Entrada de baixa velocidade de homing 2#
 
    * - 23
      - D221
      - DINT
      - 
-     - Entrada de Velocidade Baixa de Retorno à Origem do Motor 2
+     - Entrada de baixa velocidade de homing 2#
 
    * - 24
      - D222
      - DINT
      - 
-     - Deslocamento de Posição (reservado)
+     - Offset de posição 2# (reservado)
 
    * - 25
      - D223
      - DINT
      - 
-     - Deslocamento de Posição (reservado)
+     - Offset de posição 2# (reservado)
 
    * - 26
      - D224
      - DINT
      - 
-     - Deslocamento de Velocidade (reservado)
+     - Offset de velocidade 2# (reservado)
 
    * - 27
      - D225
      - DINT
      - 
-     - Deslocamento de Velocidade (reservado)
+     - Offset de velocidade 2# (reservado)
 
    * - 28
      - D226
      - DINT
      - 
-     - Deslocamento de Torque (reservado)
+     - Offset de torque 2# (reservado)
 
    * - 29
      - D227
      - DINT
      - 
-     - Deslocamento de Torque (reservado)
+     - Offset de torque 2# (reservado)
 
    * - 30
      - D228
      - INT
      - 
-     - Palavra de Controle do Motor 3
+     - Palavra de controle do motor 3#
   
    * - 31
      - D229
      - DINT
      - 
-     - Entrada de Posição Alvo do Motor 3
+     - Entrada de posição alvo 3#
 
    * - 32
      - D230
      - DINT
      - 
-     - Entrada de Posição Alvo do Motor 3
+     - Entrada de posição alvo 3#
 
    * - 33
      - D231
      - INT
      - 
-     - Palavra de Controle de Retorno à Origem do Motor 3
+     - Palavra de controle de homing 3#
 
    * - 34
      - D232
      - DINT
      - 
-     - Entrada de Velocidade Alta de Retorno à Origem do Motor 3
+     - Entrada de alta velocidade de homing 3#
 
    * - 35
      - D233
      - DINT
      - 
-     - Entrada de Velocidade Alta de Retorno à Origem do Motor 3
+     - Entrada de alta velocidade de homing 3#
 
    * - 36
      - D234
      - DINT
      - 
-     - Entrada de Velocidade Baixa de Retorno à Origem do Motor 3
+     - Entrada de baixa velocidade de homing 3#
 
    * - 37
      - D235
      - DINT
      - 
-     - Entrada de Velocidade Baixa de Retorno à Origem do Motor 3
+     - Entrada de baixa velocidade de homing 3#
 
    * - 38
      - D236
      - DINT
      - 
-     - Deslocamento de Posição (reservado)
+     - Offset de posição 3# (reservado)
 
    * - 39
      - D237
      - DINT
      - 
-     - Deslocamento de Posição (reservado)
+     - Offset de posição 3# (reservado)
 
    * - 40
      - D238
      - DINT
      - 
-     - Deslocamento de Velocidade (reservado)
+     - Offset de velocidade 3# (reservado)
 
    * - 41
      - D239
      - DINT
      - 
-     - Deslocamento de Velocidade (reservado)
+     - Offset de velocidade 3# (reservado)
 
    * - 42
      - D240
      - DINT
      - 
-     - Deslocamento de Torque (reservado)
+     - Offset de torque 3# (reservado)
 
    * - 43
      - D241
      - DINT
      - 
-     - Deslocamento de Torque (reservado)
+     - Offset de torque 3# (reservado)
 
    * - 44
      - D242
      - INT
      - 
-     - Velocidade de varredura (máquina de solda a laser)
+     - Velocidade de varredura (máquina de solda a laser) / Velocidade de alimentação do arame (arco)
   
    * - 45
      - D243
      - DINT
      - 
-     - Largura de varredura (máquina de solda a laser)
+     - Largura de varredura (máquina de solda a laser) / Comprimento do arco (arco)
 
    * - 46
      - D244
      - DINT
      - 
-     - Potência de pico (máquina de solda a laser)
+     - Potência de pico (máquina de solda a laser) / Controle do arco (arco)
 
    * - 47
      - D245
      - INT
      - 
-     - Ciclo de trabalho (máquina de solda a laser)
+     - Ciclo de trabalho (máquina de solda a laser) / Número do slot do programa (arco)
 
    * - 48
      - D246
      - DINT
      - 
-     - Frequência de varredura (máquina de solda a laser)
+     - Frequência de varredura (máquina de solda a laser) / Palavra personalizada (arco)
 
    * - 49
      - D247
      - DINT
      - 
-     - Frequência de varredura (máquina de solda a laser)
+     - Frequência de varredura (máquina de solda a laser) / Palavra personalizada (arco)
 
    * - 50
      - D248
      - DINT
      - 
-     - Máquina de solda a laser reservado
+     - Reservado máquina de solda a laser / Palavra personalizada (arco)
 
    * - 51
      - D249
      - DINT
      - 
-     - Máquina de solda a laser reservado
+     - Reservado máquina de solda a laser / Palavra personalizada (arco)
 
    * - 52
      - D250
      - DINT
      - 
-     - Máquina de solda a laser reservado
+     - Reservado máquina de solda a laser / Palavra personalizada (arco)
 
    * - 53
      - D251
      - DINT
      - 
-     - Máquina de solda a laser reservado
+     - Reservado máquina de solda a laser / Palavra personalizada (arco)
 
    * - 54
      - D252
      - DINT
      - 
-     - Máquina de solda a laser reservado
+     - Reservado máquina de solda a laser / Palavra personalizada (arco)
 
    * - 55
      - D253
      - DINT
      - 
-     - Máquina de solda a laser reservado
+     - Reservado máquina de solda a laser / Palavra personalizada (arco)
 
    * - 56
      - D254
      - INT
-     - 
-     - Máquina de solda a laser reservado
+     - 101~104 máquina de solda a arco; 1001 máquina de solda a laser
+     - | Fabricante da máquina de solda
+       | 101-Megmeet
+       | 102-OTC
+       | 103-Panasonic
+       | 104-Miller
+       | 1001-Everlast máquina de solda a laser
 
    * - 57
      - D255
      - INT
      - 
-     - Configuração do modo de soldagem (0-CC com unidade, 1-Pulsado com unidade, 2-Modo JOB, 3-Modo Painel, 4-Modo Separado, 5-CC/CV, 6-TIG, 7-Modo CMT)
+     - Configuração do modo de soldagem (0-DC sinérgico, 1-Pulso sinérgico, 2-Modo JOB, 3-Modo de controle próximo, 4-Modo separado, 5-CC/CV, 6-TIG, 7-Modo CMT)
 
    * - 58
      - D256
      - INT
      - 
-     - Saída DO comum (0-15)
+     - Saída normal DO(0-15)
 
    * - 59
      - D257
      - INT
      - 
-     - Saída DO comum (16-31)
+     - Saída normal DO(16-31)
 
    * - 60
      - D258
      - INT
      - 
-     - Saída DO comum (32-47)
+     - Saída normal DO(32-47)
 
    * - 61
      - D259
      - INT
      - 
-     - Saída DO comum (48-63)
+     - Saída normal DO(48-63)
 
    * - 62
      - D260
      - INT
      - 
-     - Saída DO comum (64-79)
+     - Saída normal DO(64-79)
 
    * - 63
      - D261
      - INT
      - 
-     - Saída DO comum (80-95)
+     - Saída normal DO(80-95)
 
    * - 64
      - D262
      - INT
      - 
-     - Saída DO de alta velocidade (96-111)
+     - Saída de alta velocidade DO(96-111)
 
    * - 65
      - D263
      - INT
      - 
-     - Saída DO de alta velocidade (112-127)
+     - Saída de alta velocidade DO(112-127)
 
    * - 66
      - D264
@@ -3101,13 +3293,13 @@ Controlador do Robô -> CLP
      - D273
      - INT
      - 
-     - Número de perdas de pacotes
+     - Número de pacotes perdidos
 
    * - 76
      - D274
      - INT
      - 
-     - Contagem de quadros (0-255)
+     - Contagem de frames (0-255)
 
    * - 77
      - D275
@@ -3115,8 +3307,8 @@ Controlador do Robô -> CLP
      - 
      - Código de verificação CRC
 
-CLP -> Controlador do Robô
-+++++++++++++++++++++++++++++++++++++
+PLC -> Controlador do robô
+++++++++++++++++++++
 
 
 .. list-table:: 
@@ -3124,491 +3316,512 @@ CLP -> Controlador do Robô
    :header-rows: 1
    :align: center
 
-   * - Nº
-     - Endereço do Registrador
-     - Tipo de Dado
-     - Valor do Dado
-     - Nome da Variável
+   * - N.º
+     - Endereço do registro
+     - Tipo de dado
+     - Valor do dado
+     - Nome da variável
 
    * - 1
      - D99
      - INT
      - 0x5A5A
-     - Cabeçalho do Quadro
+     - Cabeçalho do frame
 
    * - 2
      - D100
      - INT
      - 
-     - Palavra de Estado do Motor 1
+     - Palavra de status do motor 1#
 
    * - 3
      - D101
      - DINT
      - 
-     - Posição Atual do Motor 1
+     - Posição atual 1#
 
    * - 4
      - D102
      - DINT
      - 
-     - Posição Atual do Motor 1
+     - Posição atual 1#
 
    * - 5
      - D103
      - INT
      - 
-     - Palavra de Estado de Retorno à Origem do Motor 1
+     - Palavra de status de homing 1#
 
    * - 6
      - D104
      - DINT
      - 
-     - Feedback de Velocidade Alta de Retorno à Origem do Motor 1
+     - Retroalimentação de alta velocidade de homing 1#
 
    * - 7
      - D105
      - DINT
      - 
-     - Feedback de Velocidade Alta de Retorno à Origem do Motor 1
+     - Retroalimentação de alta velocidade de homing 1#
 
    * - 8
      - D106
      - DINT
      - 
-     - Feedback de Velocidade Baixa de Retorno à Origem do Motor 1
+     - Retroalimentação de baixa velocidade de homing 1#
 
    * - 9
      - D107
      - DINT
      - 
-     - Feedback de Velocidade Baixa de Retorno à Origem do Motor 1
+     - Retroalimentação de baixa velocidade de homing 1#
 
    * - 10
      - D108
      - INT
      - 
-     - Código de Falha do Motor 1
+     - Código de falha 1#
 
    * - 11
      - D109
      - DINT
      - 
-     - Desvio de Seguimento (reservado)
+     - Desvio de seguimento 1# (reservado)
 
    * - 12
      - D110
      - DINT
      - 
-     - Desvio de Seguimento (reservado)
+     - Desvio de seguimento 1# (reservado)
 
    * - 13
      - D111
      - DINT
      - 
-     - Feedback de Velocidade (reservado)
+     - Retroalimentação de velocidade 1# (reservado)
 
    * - 14
      - D112
      - DINT
      - 
-     - Feedback de Velocidade (reservado)
+     - Retroalimentação de velocidade 1# (reservado)
 
    * - 15
      - D113
      - DINT
      - 
-     - 1# Torque em tempo real (reservado) Transmitir o torque do motor ao computador host após multiplicar o valor de saída após a relação de redução por 100
+     - Torque em tempo real 1# (reservado) Transmite ao host o valor de saída do torque do motor após a relação de redução ×100
 
    * - 16
      - D114
      - DINT
      - 
-     - 1# Torque em tempo real (reservado) Transmitir o torque do motor ao computador host após multiplicar o valor de saída após a relação de redução por 100
+     - Torque em tempo real 1# (reservado) Transmite ao host o valor de saída do torque do motor após a relação de redução ×100
 
    * - 17
      - D115
      - INT
      - 
-     - Palavra de Estado do Motor 2
+     - Palavra de status do motor 2#
 
    * - 18
      - D116
      - DINT
      - 
-     - Posição Atual do Motor 2
+     - Posição atual 2#
 
    * - 19
      - D117
      - DINT
      - 
-     - Posição Atual do Motor 2
+     - Posição atual 2#
 
    * - 20
      - D118
      - INT
      - 
-     - Palavra de Estado de Retorno à Origem do Motor 2
+     - Palavra de status de homing 2#
 
    * - 21
      - D119
      - DINT
      - 
-     - Feedback de Velocidade Alta de Retorno à Origem do Motor 2
+     - Retroalimentação de alta velocidade de homing 2#
 
    * - 22
      - D120
      - DINT
      - 
-     - Feedback de Velocidade Alta de Retorno à Origem do Motor 2
+     - Retroalimentação de alta velocidade de homing 2#
 
    * - 23
      - D121
      - DINT
      - 
-     - Feedback de Velocidade Baixa de Retorno à Origem do Motor 2
+     - Retroalimentação de baixa velocidade de homing 2#
 
    * - 24
      - D122
      - DINT
      - 
-     - Feedback de Velocidade Baixa de Retorno à Origem do Motor 2
+     - Retroalimentação de baixa velocidade de homing 2#
 
    * - 25
      - D123
      - INT
      - 
-     - Código de Falha do Motor 2
+     - Código de falha 2#
 
    * - 26
      - D124
      - DINT
      - 
-     - Desvio de Seguimento (reservado)
+     - Desvio de seguimento 2# (reservado)
 
    * - 27
      - D125
      - DINT
      - 
-     - Desvio de Seguimento (reservado)
+     - Desvio de seguimento 2# (reservado)
 
    * - 28
      - D126
      - DINT
      - 
-     - Feedback de Velocidade (reservado)
+     - Retroalimentação de velocidade 2# (reservado)
 
    * - 29
      - D127
      - DINT
      - 
-     - Feedback de Velocidade (reservado)
+     - Retroalimentação de velocidade 2# (reservado)
 
    * - 30
      - D128
      - DINT
      - 
-     - Torque em Tempo Real (reservado)
+     - Torque em tempo real 2# (reservado)
   
    * - 31
      - D129
      - DINT
      - 
-     - Torque em Tempo Real (reservado)
+     - Torque em tempo real 2# (reservado)
 
    * - 32
      - D130
      - INT
      - 
-     - Palavra de Estado do Motor 3
+     - Palavra de status do motor 3#
 
    * - 33
      - D131
      - DINT
      - 
-     - Posição Atual do Motor 3
+     - Posição atual 3#
 
    * - 34
      - D132
      - DINT
      - 
-     - Posição Atual do Motor 3
+     - Posição atual 3#
 
    * - 35
      - D133
      - INT
      - 
-     - Palavra de Estado de Retorno à Origem do Motor 3
+     - Palavra de status de homing 3#
 
    * - 36
      - D134
      - DINT
      - 
-     - Feedback de Velocidade Alta de Retorno à Origem do Motor 3
+     - Retroalimentação de alta velocidade de homing 3#
 
    * - 37
      - D135
      - DINT
      - 
-     - Feedback de Velocidade Alta de Retorno à Origem do Motor 3
+     - Retroalimentação de alta velocidade de homing 3#
 
    * - 38
      - D136
      - DINT
      - 
-     - Feedback de Velocidade Baixa de Retorno à Origem do Motor 3
+     - Retroalimentação de baixa velocidade de homing 3#
 
    * - 39
      - D137
      - DINT
      - 
-     - Feedback de Velocidade Baixa de Retorno à Origem do Motor 3
+     - Retroalimentação de baixa velocidade de homing 3#
 
    * - 40
      - D138
      - DINT
      - 
-     - Código de Falha do Motor 3
+     - Código de falha 3#
 
    * - 41
      - D139
      - DINT
      - 
-     - Desvio de Seguimento (reservado)
+     - Desvio de seguimento 3# (reservado)
 
    * - 42
      - D140
      - DINT
      - 
-     - Desvio de Seguimento (reservado)
+     - Desvio de seguimento 3# (reservado)
 
    * - 43
      - D141
      - DINT
      - 
-     - Feedback de Velocidade (reservado)
+     - Retroalimentação de velocidade 3# (reservado)
 
    * - 44
      - D142
      - DINT
      - 
-     - Feedback de Velocidade (reservado)
+     - Retroalimentação de velocidade 3# (reservado)
   
    * - 45
      - D143
      - DINT
      - 
-     - Torque em Tempo Real (reservado)
+     - Torque em tempo real 3# (reservado)
 
    * - 46
      - D144
      - DINT
      - 
-     - Torque em Tempo Real (reservado)
+     - Torque em tempo real 3# (reservado)
 
    * - 47
      - D145
      - INT
      - 
-     - Velocidade de varredura (máquina de solda a laser)
+     - Velocidade de varredura (máquina de solda a laser) / Velocidade real de alimentação do arame (arco)
 
    * - 48
      - D146
      - DINT
      - 
-     - Largura de varredura (máquina de solda a laser)
+     - Largura de varredura (máquina de solda a laser) / Palavra personalizada (arco)
 
    * - 49
      - D147
      - DINT
      - 
-     - Potência de pico (máquina de solda a laser)
+     - Potência de pico (máquina de solda a laser) / Palavra personalizada (arco)
 
    * - 50
      - D148
      - INT
      - 
-     - Ciclo de trabalho (máquina de solda a laser)
+     - Ciclo de trabalho (máquina de solda a laser) / Palavra personalizada (arco)
 
    * - 51
      - D149
      - DINT
      - 
-     - Frequência de varredura (máquina de solda a laser)
+     - Frequência de varredura (máquina de solda a laser) / Palavra personalizada (arco)
 
    * - 52
      - D150
      - DINT
      - 
-     - Frequência de varredura (máquina de solda a laser)
+     - Frequência de varredura (máquina de solda a laser) / Palavra personalizada (arco)
 
    * - 53
      - D151
      - DINT
      - 
-     - Máquina de solda a laser reservado
+     - Reservado máquina de solda a laser / Palavra personalizada (arco)
 
    * - 54
      - D152
      - DINT
      - 
-     - Máquina de solda a laser reservado
+     - Reservado máquina de solda a laser / Palavra personalizada (arco)
 
    * - 55
      - D153
      - DINT
      - 
-     - Máquina de solda a laser reservado
+     - Reservado máquina de solda a laser / Palavra personalizada (arco)
 
    * - 56
      - D154
      - DINT
      - 
-     - Máquina de solda a laser reservado
+     - Reservado máquina de solda a laser / Palavra personalizada (arco)
 
    * - 57
      - D155
      - DINT
      - 
-     - Máquina de solda a laser reservado
+     - Reservado máquina de solda a laser / Palavra personalizada (arco)
 
    * - 58
      - D156
      - DINT
      - 
-     - Máquina de solda a laser reservado
+     - Reservado máquina de solda a laser / Palavra personalizada (arco)
 
    * - 59
      - D157
      - DINT
      - 
-     - Máquina de solda a laser reservado
+     - Reservado máquina de solda a laser / Palavra personalizada (arco)
 
    * - 60
      - D158
      - DINT
      - 
-     - Máquina de solda a laser reservado
+     - Reservado máquina de solda a laser / Palavra personalizada (arco)
 
    * - 61
      - D159
      - DINT
      - 
-     - Máquina de solda a laser reservado
+     - Reservado máquina de solda a laser / Palavra personalizada (arco)
 
    * - 62
      - D160
      - INT
      - 
-     - Entrada DI comum (0-15)
+     - Entrada normal DI(0-15)
 
    * - 63
      - D161
      - INT
      - 
-     - Entrada DI comum (16-31)
+     - Entrada normal DI(16-31)
 
    * - 64
      - D162
      - INT
      - 
-     - Entrada DI comum (32-47)
+     - Entrada normal DI(32-47)
 
    * - 65
      - D163
      - INT
      - 
-     - Entrada DI comum (48-63)
+     - Entrada normal DI(48-63)
 
    * - 66
      - D164
      - INT
      - 
-     - Entrada DI comum (64-79)
+     - Entrada normal DI(64-79)
 
    * - 67
      - D165
      - INT
      - 
-     - Entrada DI comum (80-95)
+     - Entrada normal DI(80-95)
 
    * - 68
      - D166
      - INT
      - 
-     - Entrada DI de alta velocidade (96-111)
+     - Entrada de alta velocidade DI(96-111)
 
    * - 69
      - D167
      - INT
      - 
-     - Entrada DI de alta velocidade (112-127)
+     - Entrada de alta velocidade DI(112-127)
 
    * - 70
      - D168
      - INT
      - 
-     - Entrada analógica AI0
+     - Analógico AI0
 
    * - 71
      - D169
      - INT
      - 
-     - Entrada analógica AI1
+     - Analógico AI1
 
    * - 72
      - D170
      - INT
      - 
-     - Entrada analógica AI2
+     - Analógico AI2
 
    * - 73
      - D171
      - INT
      - 
-     - Entrada analógica AI3
+     - Analógico AI3
 
    * - 74
      - D172
      - REAL
      - 
-     - Feedback de corrente real
+     - Retroalimentação de corrente real
 
    * - 75
      - D173
      - REAL
      - 
-     - Feedback de corrente real
+     - Retroalimentação de corrente real
 
    * - 76
      - D174
      - REAL
      - 
-     - Feedback de tensão real
+     - Retroalimentação de tensão real
 
    * - 77
      - D175
      - REAL
      - 
-     - Feedback de tensão real
+     - Retroalimentação de tensão real
 
    * - 78
      - D176
      - INT
      - 
-     - Código de falha: 0-sem falha, 1-perda de dados
+     - Código de falha 0-sem falha, 1-perda de pacote de dados UDP 2-falha de comunicação da máquina de solda 3-falha de comunicação do eixo estendido 4-falha da máquina de solda 5-erro de configuração de parâmetros
 
    * - 79
      - D177
      - INT
      - 
-     - Contagem de quadros
+     - Contagem de frames
 
    * - 80
      - D178
      - INT
      - 
      - Código de verificação CRC
+
+Anexo 2: Descrição dos códigos de falha
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+.. list-table:: 
+   :widths: 20 20 60
+   :header-rows: 1
+   :align: center
+
+   * - Código de erro principal/secundário
+     - Significado
+     - Descrição
+
+   * - Falha principal 1 falha secundária 91
+     - Falha da máquina de solda
+     - O PLC detecta uma falha do corpo da máquina de solda e a reporta; a página exibe falha da máquina de solda; recupera automaticamente após a limpeza da falha.
+
+   * - Falha principal 1 falha secundária 92
+     - Erro de configuração de parâmetros
+     - | 1. Verifica o número do slot do programa antes do início do arco; é reportado quando o número do slot enviado pelo PLC é inconsistente com o número do slot lido de volta pela máquina de solda; a falha é eliminada após definir o número do slot do programa consistente com a máquina de solda.
+       | 2. Após os parâmetros relevantes serem configurados fora do intervalo, o PLC detecta e reporta um erro; a falha é eliminada após configurá-los corretamente.
 
 Protocolo de Comunicação Digital (Modbus TCP)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -5356,35 +5569,309 @@ Na interface "Configurações Iniciais" -> "Periféricos" -> "Lixamento", atualm
 Dispositivo Adaptado
 ~~~~~~~~~~~~~~~~~~~~~~~~~
 
-**Configuração e Carregamento da Comunicação**: Configure as informações de comunicação, incluindo endereço IP, porta, período de amostragem e protocolo de comunicação. Estabeleça a comunicação com o equipamento de lixamento através dos botões Carregar/Descarregar.
+Adaptação das cabeças de polimento SUHNER + FAIRINO autodesenvolvidas
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+Visão geral
+***********************************
+
+Os tipos de controle dos periféricos da cabeça de polimento do robô são divididos em duas categorias: dispositivos adaptados e protocolos abertos de periféricos:
+
+(1) **Dispositivos adaptados**: O robô atualmente possui protocolos abertos integrados para quatro controladores de cabeças de polimento: Saiweide, Daru, SUHNER e FAIRINO autodesenvolvido. Após selecionar o tipo de dispositivo correspondente, o protocolo aberto da cabeça de polimento integrado no controlador será carregado automaticamente; não é necessário fazer upload nem aplicar, e o usuário pode realizar o controle de comunicação entre o robô e a cabeça de polimento correspondente.
+
+(2) **Protocolo aberto de periféricos**: O usuário escreve por conta própria, com base em Lua, o protocolo aberto a ser adaptado para implementar o controle de comunicação. Este documento descreve as duas cabeças de polimento recém-adaptadas: SUHNER e FAIRINO autodesenvolvida.
+
+Adaptação da cabeça de polimento SUHNER EFC-02
+*********************************************************************************************************
+Abra o WebApp, clique em sequência em "Configurações iniciais", "Periféricos", "Cabeça de polimento", "Dispositivos adaptados", selecione a cabeça de polimento SUHNER EFC, defina o IP da cabeça de polimento e clique em Configurar. A página carregará automaticamente o protocolo aberto SUHNER "CtrlDev_SUHNERPOLISH.lua" integrado no controlador; não é necessário fazer upload nem aplicar. O IP padrão do protocolo SUHNER integrado é 192.168.58.22 e o número da porta é 502. Se o protocolo de comunicação não puder ser carregado e for exibida uma mensagem indicando que o mestre Modbus não está conectado, certifique-se de que o IP da cabeça de polimento configurado esteja na mesma sub-rede do robô e verifique se o IP do computador de depuração atual está em conflito com o IP da cabeça de polimento. Após garantir que a cabeça de polimento, o robô e o computador de depuração estejam na mesma sub-rede e sem conflito, reinicie o robô para que a comunicação funcione normalmente. Além disso, a cabeça de polimento SUHNER requer a configuração da fonte de dados como "FieldBus" na página do computador host da própria cabeça de polimento.
 
 .. figure:: robot_peripherals/185.png
    :align: center
-   :width: 4in
+   :width: 6in
 
-.. centered:: Figura 8.9-2 Configuração e Carregamento da Comunicação
+.. centered:: Figura 8.9-2 Seleção da cabeça de polimento SUHNER e configuração de IP e número da porta
 
-**Funções do Dispositivo**: Permite habilitar o dispositivo, limpar erros e zerar o sensor de força.
+Configuração de parâmetros e funções Lua da cabeça de polimento SUHNER
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+Com base no protocolo aberto SUHNER gerado internamente, clique em "Conectar" ou "Desconectar" para estabelecer/desconectar a comunicação ModbusTCP com a cabeça de polimento SUHNER. Ao mesmo tempo, nesta página de depuração é possível definir a força alvo da cabeça de polimento, o peso da peça e as posições de movimento máxima e mínima.
 
 .. figure:: robot_peripherals/186.png
    :align: center
-   :width: 4in
+   :width: 6in
 
-.. centered:: Figura 8.9-3 Funções do Dispositivo
+.. centered:: Figura 8.9-3 Página de configuração de comunicação e parâmetros da cabeça de polimento SUHNER
 
-**Configuração de Parâmetros**: Permite definir a rotação, força de contato, distância de extensão e modo de controle do equipamento de lixamento. Após a configuração, a barra de feedback de estado "Polish" no lado direito exibirá os dados e estados correspondentes.
+Selecione em sequência "Ensino de programa", "Programação de programa", "Instruções de periféricos", "Dispositivo de polimento" e selecione "Cabeça de polimento SUHNER EFC"; será possível visualizar os programas Lua suportados, incluindo definir força, definir peso da peça e definir posições de movimento máxima e mínima.
 
 .. figure:: robot_peripherals/187.png
    :align: center
-   :width: 4in
+   :width: 6in
 
-.. centered:: Figura 8.9-4 Configuração de Parâmetros
+.. centered:: Figura 8.9-4 Funções Lua de ensino de programa da cabeça de polimento SUHNER
+
+Feedback de status da cabeça de polimento SUHNER
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+Após configurar a cabeça de polimento SUHNER e executar o protocolo aberto, ao clicar na barra de status no lado direito do WebApp é possível visualizar o status da cabeça de polimento SUHNER EFC-02, conforme mostrado na Figura 2-4. Os parâmetros exibidos em tempo real incluem: modelo do dispositivo, status de carregamento do protocolo aberto (status de comunicação), valor efetivo da força alvo definida, valor efetivo da massa da peça definida, valor efetivo da distância mínima definida da cabeça de polimento, valor efetivo da distância máxima definida da cabeça de polimento, status de habilitação, valor de feedback em tempo real da força de contato, valor da posição atual da cabeça de polimento, código de erro da cabeça de polimento e massa estimada em tempo real da cabeça de polimento.
 
 .. figure:: robot_peripherals/188.png
    :align: center
-   :width: 4in
+   :width: 3in
 
-.. centered:: Figura 8.9-5 Configuração de Parâmetros
+.. centered:: Figura 8.9-5 Página de feedback de status da cabeça de polimento SUHNER
+
+Adaptação da cabeça de polimento FAIRINO FE-EFC-200
+**********************************************************************************
+Abra o WebApp, clique em sequência em "Configurações iniciais", "Periféricos", "Cabeça de polimento", "Dispositivos adaptados", selecione a cabeça de polimento FAIRINO FE-EFC-200, defina o IP da cabeça de polimento e clique em Configurar. A página carregará automaticamente o protocolo aberto FAIRINO "CtrlDev_FAIRINOPOLISH.lua" integrado no controlador; não é necessário fazer upload nem aplicar. O IP padrão do protocolo FAIRINO integrado é 192.168.58.22 e o número da porta é 502. Se o protocolo de comunicação não puder ser carregado e for exibida uma mensagem indicando que o mestre Modbus não está conectado, certifique-se de que o IP da cabeça de polimento configurado esteja na mesma sub-rede do robô e verifique se o IP do computador de depuração atual está em conflito com o IP da cabeça de polimento. Após garantir que a cabeça de polimento, o robô e o computador de depuração estejam na mesma sub-rede e sem conflito, reinicie o robô para que a comunicação funcione normalmente. Além disso, após a execução do protocolo, o robô gravará automaticamente e periodicamente Rx, Ry, Rz do robô nos registradores 0x0120-0x0125 da cabeça de polimento FAIRINO FE-EFC-200.
+
+.. figure:: robot_peripherals/327.png
+   :align: center
+   :width: 6in
+
+.. centered:: Figura 8.9-6 Seleção da cabeça de polimento FAIRINO FE-EFC-200 e configuração de IP e número da porta
+
+Configuração de parâmetros e funções Lua da cabeça de polimento FAIRINO
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+Com base no protocolo aberto FAIRINO gerado internamente, clique em "Conectar" ou "Desconectar" para estabelecer/desconectar a comunicação ModbusTCP com a cabeça de polimento FAIRINO. Ao mesmo tempo, nesta página de depuração é possível definir a força alvo da cabeça de polimento, o peso da peça, as posições de movimento máxima e mínima, habilitação/desabilitação, limpeza de erros, limite de velocidade e troca de modo.
+
+.. figure:: robot_peripherals/328.png
+   :align: center
+   :width: 6in
+
+.. centered:: Figura 8.9-7 Página de configuração de comunicação e parâmetros da cabeça de polimento FAIRINO FE-EFC-200
+
+Selecione em sequência "Ensino de programa", "Programação de programa", "Instruções de periféricos", "Dispositivo de polimento" e selecione "Cabeça de polimento FAIRINO FE-EFC-200"; será possível visualizar os programas Lua suportados, incluindo definir força, definir peso da peça e definir posições de movimento máxima e mínima.
+
+.. figure:: robot_peripherals/329.png
+   :align: center
+   :width: 6in
+
+.. centered:: Figura 8.9-8 Funções Lua de ensino de programa da cabeça de polimento FAIRINO
+
+Feedback de status da cabeça de polimento FAIRINO
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+Após configurar a cabeça de polimento FAIRINO e executar o protocolo aberto, ao clicar na barra de status no lado direito do WebApp é possível visualizar o status da cabeça de polimento FE-EFC-200, conforme mostrado na Figura 3-4. Os parâmetros exibidos em tempo real incluem: modelo do dispositivo, status de carregamento do protocolo aberto (status de comunicação), valor efetivo da força alvo definida, valor efetivo da massa da peça definida, valor efetivo da distância mínima definida da cabeça de polimento, valor efetivo da distância máxima definida da cabeça de polimento, valor efetivo do limite de velocidade, status de habilitação, valor de feedback em tempo real da força de contato, valor da posição atual da cabeça de polimento, código de erro da cabeça de polimento, massa estimada em tempo real da cabeça de polimento e modo atual.
+
+.. figure:: robot_peripherals/330.png
+   :align: center
+   :width: 3in
+
+.. centered:: Figura 8.9-9 Página de feedback de status da cabeça de polimento FAIRINO
+
+Descrição das funções do protocolo aberto do controlador da cabeça de polimento
+************************************************************************************************
+
+Obtenção das instruções de controle da cabeça de polimento a partir do robô
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+Quando o protocolo aberto da máquina de solda é executado, ele primeiro lê os dados atuais de controle da cabeça de polimento do interior do controlador do robô e, em seguida, grava os dados na cabeça de polimento para controlar a ação da cabeça de polimento. A definição do valor de retorno da instrução "PolishingGetCtrlState()" para leitura dos dados de controle da cabeça de polimento do robô no protocolo é mostrada na Tabela 4-1. Os dados de controle podem ser decompostos de acordo com a definição real do registrador de controle da cabeça de polimento e, em seguida, gravados na cabeça de polimento via ModbusTCP (ou outros métodos de comunicação).
+
+.. centered:: Tabela 8.9-1 Valores de retorno de PolishingGetCtrlState()
+
+.. list-table:: 
+   :widths: 10 10 20 40
+   :header-rows: 0
+   :align: center
+   :class: sheet-center
+
+   * - **Nº**
+     - **Tipo**
+     - **Nome**
+     - **Descrição**
+
+   * - 1
+     - uint16_t
+     - state[1]
+     - Habilitação; 0-Desabilitação; 1-Habilitação
+
+   * - 2
+     - uint16_t
+     - state[2]
+     - Redefinir e limpar erro: 0-Inválido; 1-Limpar erro
+
+   * - 3
+     - uint16_t
+     - state[3]
+     - Velocidade alvo
+
+   * - 4
+     - uint16_t
+     - state[4]
+     - Força alvo definida
+
+   * - 5
+     - uint16_t
+     - state[5]
+     - Modo de controle
+
+   * - 6
+     - uint16_t
+     - state[6]
+     - Posição definida
+
+   * - 7
+     - uint16_t
+     - state[7]
+     - Força de contato definida
+
+   * - 8
+     - uint16_t
+     - state[8]
+     - Tempo de transição da força de contato para a força definida
+
+   * - 9
+     - uint16_t
+     - state[9]
+     - Peso da peça
+
+   * - 10
+     - uint16_t
+     - state[10]
+     - Posição máxima da cabeça de polimento
+
+   * - 11
+     - uint16_t
+     - state[11]
+     - Posição mínima da cabeça de polimento
+
+   * - 12
+     - uint16_t
+     - state[12]
+     - Limite de velocidade
+
+   * - 13-20
+     - uint16_t
+     - state[13]- state[20]
+     - Reservado
+
+Atualização do status da cabeça de polimento para o robô
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+O parâmetro da interface "PolishingSetRealtimeState()" para definir o status da cabeça de polimento para o robô é um array contendo todos os estados da cabeça de polimento, conforme mostrado na Tabela 4-2. Os dados de status da cabeça de polimento podem ser lidos via ModbusTCP (ou outros métodos de comunicação) de acordo com a definição real do registrador de status da cabeça de polimento e gravados no controlador do robô.
+
+.. centered:: Tabela 8.9-2 Parâmetros detalhados de PolishingSetRealtimeState()
+
+.. list-table:: 
+   :widths: 10 10 20 40
+   :header-rows: 0
+   :align: center
+   :class: sheet-center
+
+   * - **Tipo**
+     - **Nome**
+     - **Índice do array**
+     - **Descrição**
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 1
+     - Status de habilitação 0-Não habilitado; 1-Habilitado
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 2
+     - Status de conexão do fuso
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 3
+     - Status de conexão EHA
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 4
+     - Status de contato
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 5
+     - Status de erro
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 6
+     - Status de limite
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 7
+     - Status de conclusão do posicionamento do fuso
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 8
+     - Status de parada de emergência
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 9
+     - Velocidade real
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 10
+     - Força de contato real
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 11
+     - Posição real
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 12
+     - Modo atual
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 13
+     - Código de erro
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 14
+     - Temperatura interna
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 15
+     - Massa estimada atual
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 16
+     - Valor efetivo da força alvo definida
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 17
+     - Valor efetivo do peso da peça definido
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 18
+     - Valor efetivo da posição máxima definida
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 19
+     - Valor efetivo da posição mínima definida
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 20
+     - Velocidade da junta 11 (FAIRINO autodesenvolvido)
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 21
+     - Valor efetivo do limite de velocidade
+
+   * - uint16_t[30]			
+     - realTimeState
+     - 22-30
+     - Reservado
 
 Protocolo Aberto de Periférico
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -7476,3 +7963,138 @@ Abra o WebApp, vá para Configurações Iniciais -> Periféricos -> Mão Destra 
    :width: 6in
 
 .. centered:: Figura 8.19‑8 Dados de Feedback em Tempo Real da Mão Destra    
+
+Função de adaptação da ventosa de vácuo terminal
+---------------------------------------------------------------------
+
+Visão geral
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+O protocolo aberto Lua terminal adapta a ventosa de vácuo, permitindo sucção/liberação de canal único e multicanal da ventosa.
+
+Configuração do ambiente
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+- **Versão do firmware terminal**: FR_END_FV201017_MAIN_U1_T01_20260930
+- **Versão do software do robô**: V4.0.2 e superior
+
+Instruções de operação relacionadas à ventosa
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Configuração da ventosa
+++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+(1) Abra o WebApp, vá para Configurações iniciais -> Periféricos -> Ventosa -> Ventosa 485 terminal -> interface Gerenciamento de protocolo, carregue o arquivo Lua da ventosa, selecione o arquivo carregado e clique no botão "Aplicar". Após a mensagem de sucesso da atualização, reinicie o armário de controle.
+
+.. figure:: robot_peripherals/338.png
+   :align: center
+   :width: 6in
+
+.. centered:: Figura 8.20‑1 Interface de gerenciamento de protocolo
+
+(2) Abra o WebApp, vá para Configurações iniciais -> Periféricos -> Ventosa -> Ventosa 485 terminal -> interface Parâmetros de comunicação, configure os parâmetros de comunicação. Os parâmetros de comunicação incluem taxa de transmissão, bits de dados, bits de parada, etc. Após concluir, clique no botão "Configurar".
+
+.. figure:: robot_peripherals/339.png
+   :align: center
+   :width: 6in
+
+.. centered:: Figura 8.20‑2 Interface de parâmetros de comunicação
+
+Os parâmetros detalhados da comunicação terminal são os seguintes:
+
+- Taxa de transmissão: suporta 1-9600, 2-14400, 3-19200, 4-38400, 5-56000, 6-67600, 7-115200, 8-128000; o chip driver Rs485 terminal é 485 de baixa velocidade, a taxa de transmissão não pode ser >200k;
+- Bits de dados: os bits de dados suportam (8,9), atualmente comumente usado é 8;
+- Bits de parada: 1-1, 2-0.5, 3-2, 4-1.5, atualmente comumente usado é 1;
+- Bit de paridade: 0-None, 1-Odd, 2-Even, atualmente comumente usado é 0;
+- Tempo de timeout: 1~1000ms, este valor precisa ser configurado com um parâmetro de tempo razoável em combinação com o periférico;
+- Número de timeouts: 1~10, principalmente para retransmissão em caso de timeout, reduzindo anomalias ocasionais e melhorando a experiência do usuário;
+- Intervalo de tempo de comandos periódicos: 1~1000ms, principalmente usado para o intervalo de tempo de cada envio de comandos periódicos;
+
+(3) Abra o WebApp, vá para Configurações iniciais -> Periféricos -> Ventosa -> Ventosa 485 terminal -> interface Ativação do protocolo terminal, ative o protocolo terminal, inicie o dispositivo ventosa e configure os códigos de função correspondentes à ventosa. A configuração do código de função é salva automaticamente; após reiniciar o armário de controle, não é necessária nova configuração.
+
+.. figure:: robot_peripherals/340.png
+   :align: center
+   :width: 6in
+
+.. centered:: Figura 8.20‑3 Interface de ativação do protocolo terminal
+
+(4) Os códigos de função atualmente definidos do protocolo aberto lua terminal são mostrados nas figuras a seguir.
+
+.. figure:: robot_peripherals/341.png
+   :align: center
+   :width: 6in
+
+.. figure:: robot_peripherals/342.png
+   :align: center
+   :width: 6in
+
+.. centered:: Figura 8.20‑4 Códigos de função do protocolo aberto lua
+
+Os comandos de controle de ação da ventosa são 0x10~0x17, descritos a seguir:
+
+- ①0x10 Código de função de inicialização da ventosa: a implementação específica é determinada de acordo com a situação real do hardware da ventosa.
+- ②0x11, 0x14 Códigos de função de controle de sucção do canal da ventosa, correspondendo respectivamente ao controle de ativação de sucção/liberação do canal 1 e do canal 2; 0 = liberar, 1 = sugar.
+- ③0x12, 0x15 Códigos de função de configuração do vácuo mínimo do canal: configuram respectivamente a porcentagem do limite inferior de julgamento do canal 1 e do canal 2, como limite de julgamento do vácuo no ponto.
+- ④0x13, 0x16 Códigos de função de configuração do vácuo máximo do canal: configuram respectivamente a porcentagem do limite superior do vácuo do canal 1 e do canal 2, usados para o controle de estabilização do vácuo.
+
+Os comandos de consulta de status da ventosa são 0x90~0x96, descritos a seguir:
+
+- ⑤0x90 Código de função de leitura do status de inicialização da ventosa: usado para consultar o status de conclusão da inicialização da ventosa inteira; a implementação específica é determinada de acordo com a situação real da ventosa.
+- ⑥0x91, 0x92 Códigos de função de leitura do status de sucção do canal da ventosa: consultam respectivamente o status de trabalho de sucção atual do canal 1 e do canal 2 (não sugado, objeto sugado, objeto destacado). A ventosa deve suportar a leitura deste status de operação para o julgamento lógico de preensão.
+- ⑦0x94, 0x95 Códigos de função de leitura do parâmetro de vácuo em tempo real, correspondendo respectivamente à porcentagem de vácuo real atual do canal 1 e do canal 2.
+- ⑧0x93 Código de função de leitura das informações de alarme da ventosa: usado para obter o código de falha de baixo nível da ventosa, incluindo falha da válvula, vazamento do circuito de gás, anomalia de timeout, etc.
+
+.. note:: Nota: a ventosa deve suportar a leitura dos códigos de função relacionados ao status de sucção do canal, para facilitar o julgamento se a preensão foi bem-sucedida.
+
+Controle de movimento da ventosa
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+(1) Abra o WebApp, vá para Programa de ensino -> interface Programação de programa e abra a instrução Ventosa 485 terminal.
+
+.. figure:: robot_peripherals/343.png
+   :align: center
+   :width: 3in
+
+.. centered:: Figura 8.20‑4 Interface de programação de programa lua
+
+(2) Clique em Ativação de reset, selecione o ID da ventosa correspondente e adicione a instrução de ativação de reset correspondente.
+
+.. figure:: robot_peripherals/344.png
+   :align: center
+   :width: 6in
+
+.. centered:: Figura 8.20‑5 Instrução de ativação de reset
+
+(3) Clique na instrução Controle da ventosa terminal, marque os canais da ventosa a serem controlados, preencha o vácuo máximo, o vácuo mínimo e o tempo máximo de timeout, e adicione a instrução de controle correspondente.
+
+.. figure:: robot_peripherals/345.png
+   :align: center
+   :width: 6in
+
+.. centered:: Figura 8.20‑6 Instrução de controle da ventosa terminal
+
+(4) Clique na instrução Obter status da ventosa terminal, selecione o canal da ventosa correspondente e adicione a instrução de obtenção correspondente.
+
+.. figure:: robot_peripherals/346.png
+   :align: center
+   :width: 6in
+
+.. centered:: Figura 8.20‑7 Instrução de obtenção de status da ventosa terminal
+
+(5) Clique na instrução Aguardar status da ventosa terminal, selecione o canal da ventosa correspondente, o status de sucção correspondente, o tempo de timeout e a estratégia de timeout, e adicione a instrução correspondente. O status de sucção tem três estados: nenhum objeto sugado, objeto sugado e objeto destacado.
+
+.. figure:: robot_peripherals/347.png
+   :align: center
+   :width: 6in
+
+.. centered:: Figura 8.20‑8 Instrução de espera pelo status da ventosa terminal
+
+Monitoramento de dados da ventosa
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+Após o envio do comando de controle, na interface Ventosa 485 terminal no lado direito, é possível obter o status de ativação, o status de sucção, o vácuo real atual e o código de falha de um único canal.
+
+.. figure:: robot_peripherals/348.png
+   :align: center
+   :width: 3in
+
+.. centered:: Figura 8.20‑9 Dados de monitoramento da ventosa

@@ -763,19 +763,22 @@ Exemplo de código para enviar um frame de comando personalizado via TCP8080
     if __name__ == "__main__":
         main()    
 
-Atualização por upload do pacote de backup de dados
+Upload e atualização do pacote de backup de dados
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 .. csv-table:: 
     :stub-columns: 1
     :widths: 10 30
 
-    "Protótipo", "``DataPackageUpgrade(self, filePath)``"
-    "Descrição", "Atualização por upload do pacote de backup de dados"
+    "Protótipo", "``DataPackageUpgrade(self, filePath, isSafetyParamUpgrade=0, pwd="")``"
+    "Descrição", "Upload e atualização do pacote de backup de dados"
     "Parâmetros obrigatórios", "
-    - ``filePath``: Caminho do arquivo do pacote de backup de dados a ser enviado; D://zUP/fr_user_data.tar.gz"
+    - ``filePath``: Caminho do arquivo do pacote de backup de dados a ser carregado; D://zUP/fr_user_data.tar.gz
+    - ``isSafetyParamUpgrade``: Se deve atualizar os parâmetros de configuração de segurança
+    - ``pwd``: Senha de segurança
+    "
     "Parâmetros padrão", "Nenhum"
-    "Valor de retorno", "Código de erro Sucesso-0  Falha- errcode"
+    "Valor de retorno", "Código de erro Sucesso-0  Erro-errcode"
 
 Obter a porcentagem de progresso da atualização do pacote de backup de dados    
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -810,22 +813,41 @@ Exemplo de código para atualização por upload do pacote de backup de dados e 
 .. code-block:: python
     :linenos:
 
+    from fairino import Robot
+    import time
+
     def test_data_package_upgrade(robot):
-    """Data package upgrade test"""
-    print("\n========== Data Package Upgrade Test ==========")
+        """Data package upgrade test with password"""
+        print("\n========== Data Package Upgrade Test ==========")
 
-    time.sleep(0.2)  # 200ms
-
-    # Data package upgrade
-    rtn = robot.DataPackageUpgrade("D://zUP/upgrade/FR5/fr_user_data.tar.gz")
-    print(f"robot DataPackageUpgrade rtn is {rtn}")
-
-    # Poll upgrade progress until 100%
-    upgradeProgress = 0
-    while upgradeProgress < 100:
-        rtn, upgradeProgress = robot.GetDataPackageUpgradeProgress()
-        print(f"robot data package upgrade progress : {upgradeProgress}")
         time.sleep(0.2)  # 200ms
+
+        # Data package upgrade with encryption enabled and password
+        rtn = robot.DataPackageUpgrade("D://zUP/fr_user_data.tar.gz", True, "12345678")
+        print(f"robot DataPackageUpgrade rtn is {rtn}")
+
+        # Poll upgrade progress until 100%
+        upgradeProgress = 0
+        while upgradeProgress < 100:
+            rtn, upgradeProgress = robot.GetDataPackageUpgradeProgress()
+            print(f"robot data package upgrade progress : {upgradeProgress}")
+            time.sleep(0.2)  # 200ms
+
+
+    def main():
+        # Establish connection with the robot controller
+        robot = Robot.RPC('192.168.58.2')
+        time.sleep(0.5)  # Wait for connection and data reception
+
+        # Run data package upgrade test
+        test_data_package_upgrade(robot)
+
+        # Close connection
+        robot.CloseRPC()
+
+
+    if __name__ == "__main__":
+        main()
         
 Exemplo de código para atualização de todos os parâmetros das juntas e consulta do progresso
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

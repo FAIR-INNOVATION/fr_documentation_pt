@@ -13,6 +13,19 @@ Notas de Atualização de Versão
      - **Data**
      - **Descrição da Atualização**
 
+   * - V4.0.2
+     - 2026-11-27
+     - | 1. Adicionada a interface GetDHCompenMode() para obter o modelo de compensação DH do robô;
+       | 2. Adicionada a interface GetDHAllParam() para obter os parâmetros DH2.0 do robô, com saída de cinco grupos de parâmetros: d, a, alpha, beta e theta;
+       | 3. Modificada a interface WeaveSetPara() de configuração de parâmetros de oscilação, adicionando os parâmetros weavePendulumLength (comprimento da oscilação pendular) e weavePendulumAngle (ângulo da oscilação pendular), com valor padrão 0; quando a oscilação pendular não está ativada, ainda é enviada com os 14 parâmetros originais, compatível com controladores mais antigos;
+       | 4. Adicionada a interface SetCartOffsetRT() de configuração de offset de movimento em tempo real, enviada com baixa latência através do frame de comando 8080 (cmdID 1368);
+       | 5. Adicionadas as interfaces de configuração de parâmetros de soldagem SetWeldType(), SetWeldCompany(), SetWeldWFS(), SetWeldArcLen(), SetWeldArcCtrl(), SetWeldSlot(), SetWeldDisable(), e as interfaces de configuração de palavras de controle personalizadas UDP SetweldWFSUdpNum(), SetWeldArcLenUdpNum(), SetWeldArcCtrlUdpNum(), SetWeldSlotUdpNum(), SetWeldDisableExtDoNum(), SetWeldSynStateExtDINum();
+       | 6. Adicionadas as interfaces de retroalimentação de estado de soldagem GetWeldSynState() para obter o estado sinérgico, GetWeldWfsFeedback() para obter a velocidade real de alimentação do arame, e a interface de configuração da palavra de estado SetWeldWfsFeedbackUdpNum();
+       | 7. Adicionadas as interfaces da ventosa terminal SetAxleSuckerFunc(), GetAxleSuckerFunc(), SetAxleSuckerCtrl(), SetAxleSuckerAct(), GetAxleSuckerState(), WaitAxleSuckerState(); os códigos de função da ventosa terminal adicionam Bit11-ativação do controle do canal um e Bit12-ativação do controle do canal dois;
+       | 8. Modificadas SetAxleLuaEnableDeviceType(), GetAxleLuaEnableDeviceType(), GetAxleLuaEnableDevice(), adicionando o item de ativação do dispositivo ventosa terminal;
+       | 9. Adicionados exemplos de código para parâmetros DH, oscilação pendular, offset em tempo real, configurações da máquina de solda, retroalimentação da máquina de solda e ventosa terminal;
+       | 10. Modificados os parâmetros da interface de upload do pacote de backup de dados e modificado o exemplo de código de upload e atualização do pacote de backup de dados;
+       
    * - V4.0.1
      - 2026-10-27
      - | 1. Modificados os comentários da interface GetGripperMotionDone() para obter o estado de movimento da garra. A partir da versão 401, o protocolo do efetuador final e a definição do feedback do estado de movimento da garra de dispositivos adaptados são unificados, e status adiciona 3 = movimento concluído e queda do objeto detectada;

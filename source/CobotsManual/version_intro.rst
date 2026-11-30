@@ -1,3 +1,52 @@
+Versão V4.0.2
+-----------------
+
+Data: 2026-11-27
+
+- **Otimização da função de programa em segundo plano**: 
+    Caminho: Programa de ensino -> Programação de programa -> Programa em segundo plano.
+
+    Descrição: 1. A restauração do robô para as configurações de fábrica requer a introdução da senha de segurança; se a senha for introduzida incorretamente, o robô recusa executar a restauração de fábrica; 2. Os robôs certificados CE mantêm os parâmetros de configuração CE originais ao restaurar as configurações de fábrica;
+
+- **Otimização da função de importação do pacote de backup**: 
+    Caminho: Aplicação auxiliar -> Aplicação de ferramentas -> Backup de dados.
+
+    Descrição: 1. Ao importar um pacote de backup de dados, o robô pode escolher se deve sobrescrever os parâmetros de segurança; 2. Quando um robô certificado CE importa parâmetros de configuração de segurança de um pacote de backup de dados, os itens de configuração obrigatórios para a certificação CE são ignorados;
+
+- **Otimização do WebApp FRCap**: 
+    Caminho: Configurações do sistema -> Configuração de plugins.
+
+    Descrição: 1. Resolvido o problema de caminhos redundantes no pacote compactado frcap-template; 2. Um plugin pode ser definido como página principal, de modo que o acesso pelo navegador entre diretamente na página do plugin; 3. A função de importação de plugins suporta a atualização de um plugin existente com o mesmo nome e restringe caracteres ilegais no nome; 4. A integração CNC de carga/descarga criptografou o software Cap e implementou a função License do plugin;
+
+- **Adicionada a função de ventosa de vácuo 485 terminal**: 
+    Caminho: Configurações iniciais -> Periféricos -> Ventosa.
+
+    Descrição: 1. Adicionada uma interface de controle Web independente para a ventosa 485 terminal; 2. A interface suporta a geração de comandos de controle da ventosa, mantendo a capacidade de interação do protocolo aberto original;
+
+- **Adicionada a função de habilitação de três posições de canal duplo de segurança com configuração CI**: 
+    Caminho: Configurações iniciais -> Segurança.
+
+    Descrição: A página pode configurar um botão de habilitação de três posições via CI para controlar a habilitação e desabilitação do robô;
+
+- **Adicionado o botão de habilitação de três posições do teach pendant**: 
+    Caminho: Configurações do sistema -> Configurações gerais -> Teach pendant.
+
+    Descrição: A página pode configurar um botão de habilitação de três posições via teach pendant para controlar a habilitação e desabilitação do robô.
+
+- **Adicionada a função de adaptação da máquina de solda Miller**: 
+    Caminho: Configurações iniciais -> Periféricos -> Máquina de solda.
+
+    Descrição: Adicionado o tipo/fabricante da máquina de solda no lado web.
+
+- **Adicionado o pacote de idioma espanhol**: 
+
+    Descrição: Adicionada a comutação de idioma espanhol.
+    
+- **Adicionada a função de interface do pacote de processo do produto de retificação**: 
+    Caminho: Configurações iniciais -> Periféricos -> Retificação.
+
+    Descrição: Adaptado aos dispositivos Schnell e FAIR auto-desenvolvidos.
+
 Version V4.0.1
 -----------------
 

@@ -20,7 +20,9 @@ Alternar Idioma
     \ `Deutsch <https://fairino-doc-de.readthedocs.io/latest/>`__\ 
     
     \ `Polski <https://fairino-doc-pl.readthedocs.io/latest/>`__\ 
-
+        
+    \ `Español <https://fairino-doc-es.readthedocs.io/latest/>`__\ 
+    
 .. toctree::
    :maxdepth: 6
    :caption: Manual do Usuário

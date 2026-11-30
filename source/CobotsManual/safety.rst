@@ -409,19 +409,6 @@ Parâmetros de Configuração de Segurança
 
 Parâmetros de Segurança do Robô
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Velocidade do Robô
-++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-Clique na barra de menu "Configuração Inicial" -> "Segurança" e clique no submenu "Velocidade do Robô" para entrar na interface de configuração.
-
-A velocidade do robô é usada para limitar a velocidade linear máxima, a aceleração linear e a aceleração angular das juntas do robô.
-
-.. image:: safety/007.png
-   :width: 4in
-   :align: center
-
-.. centered:: Figura 7.4-1 Velocidade do Robô
  
 Planejamento de Desaceleração de Parada
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -688,6 +675,21 @@ Sob o sistema LA:
    :align: center
 
 .. centered:: Figura 7.4-17 Configuração de Funções de Segurança I/O
+
+Configuração de habilitação de três posições CI de canal duplo de segurança
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+A configuração das funções de segurança DI/DO do robô adiciona a função de segurança de habilitação de três posições. Quando a habilitação de três posições da entrada CI de segurança é configurada, no modo manual o robô só pode ser habilitado quando o botão de habilitação de três posições externo estiver na posição central.
+
+Quando o robô habilita simultaneamente a habilitação de três posições CI de segurança e a habilitação de três posições do teach pendant, no modo manual ambos os botões de habilitação de três posições devem estar simultaneamente na posição central para que o robô execute a habilitação.
+
+Quando o robô habilita a certificação CR e a segurança funcional, no modo manual a habilitação deve ser realizada através do botão de habilitação de três posições. Nesse caso, o usuário pode escolher a habilitação de três posições CI de canal duplo de segurança ou a habilitação de três posições do teach pendant, ou usar ambas ao mesmo tempo.
+
+.. image:: safety/077.png
+   :width: 6in
+   :align: center
+
+.. centered:: Figura 7.4-17-1 Configuração de habilitação de três posições CI de canal duplo de segurança
 
 Hardware
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -1259,6 +1261,17 @@ A faixa de velocidade limite TCP é 1-1000mm/s, o padrão é 250mm/s.
    :align: center
 
 .. centered:: Figura 7.5-4 Monitoramento da velocidade de arrasto
+
+Monitoramento de separação de velocidade
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Após a ativação da função, quando uma pessoa entra na área de trabalho e o sensor aciona a velocidade reduzida correspondente, o controlador monitora continuamente a velocidade TCP real do robô. Quando a velocidade real excede o limite de velocidade reduzida definido (configurável de 0 a 200 mm/s), um alarme é acionado e a máquina inteira executa uma ação de parada de segurança.
+
+.. image:: safety/078.png
+   :width: 6in
+   :align: center
+
+.. centered:: Figura 7.5-4-1 Monitoramento de separação de velocidade
 
 Monitoramento de manutenção de posição
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

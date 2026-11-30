@@ -174,6 +174,17 @@ As funções de geração de log do escravo e exportação de log do controlador
 
 .. centered:: Figura 15.1‑12 Configurações do Sistema
 
+Restaurar configurações de fábrica
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+Abra a página web e acesse "Configurações do sistema" -> "Configurações gerais". Clique no botão "Restaurar fábrica" para restaurar o sistema às configurações de fábrica. O array de usuário será apagado; se necessário, faça primeiro o backup dos dados. Para restaurar as configurações de fábrica, é necessário inserir primeiro a senha de segurança; a restauração só pode ser executada após a verificação.
+
+.. image:: system/046.png
+   :width: 6in
+   :align: center
+
+.. centered:: Figura 15.1‑13 Restaurar configurações de fábrica
+
 Configurações de Conta
 ---------------------------------
 
@@ -302,6 +313,16 @@ Clique no submenu “Sobre” para entrar na interface. Esta página exibe o mod
    :align: center
 
 .. centered:: Figura 15.3‑1 Diagrama da Interface Sobre
+
+Número de versão da imagem do sistema
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+A versão do controlador foi modificada para adicionar um sufixo de três dígitos 0.0.0. O primeiro dígito representa a marca CE do software, o segundo dígito representa a marca CE do armário de controle e o terceiro dígito representa a marca CE do manipulador. 0 representa uma versão não certificada CE e 1 representa uma versão certificada CE.
+
+.. image:: system/047.png
+   :width: 6in
+   :align: center
+
+.. centered:: Figura 15.3‑2 Atualização do número de versão do kernel e do número de versão da certificação CE
 
 Atualização de Software
 ~~~~~~~~~~~~~~~~~~~~~~~~~

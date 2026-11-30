@@ -2242,28 +2242,28 @@ Esta série de robôs pode ser configurada com três tipos diferentes de painéi
    :align: center
 
    * - 
-     - **Entrada Máxima (para configuração da potência de alimentação do estágio anterior pelo cliente)**
-     - **Saída Máxima (pico de saída máximo)**
+     - **Entrada máxima Input (para configuração pelo cliente da alimentação a montante)**
+     - **Saída máxima Output (pico máximo de saída)**
 
-   * - **CC 2kW**
-     - 30-60 VCC / 30 A
-     - 2000 W / 48 VCC / 41 A
+   * - **DC 2kW**
+     - 30-60VDC/30A
+     - 2000W/48VDC/41A
 
-   * - **CC 5kW**
-     - 30-60 VCC / 40 A
-     - 5000 W / 48 VCC / 104 A
+   * - **DC 5kW**
+     - 30-60VDC/40A
+     - 5000W/48VDC/104A
 
-   * - **CA Tensão Estreita 2kW**
-     - 176-264 VCA / 10 A / Monofásico / 50 Hz
-     - 2000 W / 48 VCC / 41 A
+   * - **AC tensão estreita 2kW**
+     - 176-264VAC/10A/unidade única/50Hz
+     - 2000W/48VAC/41A
 
-   * - **CA Tensão Ampla 2kW**
-     - 100-240 VCA / 10 A / Monofásico / 50-60 Hz
-     - 2000 W / 48 VCC / 41 A
+   * - **AC tensão ampla 2kW**
+     - 100-240VAC/10A/unidade única/50-60Hz
+     - 2000W/48VAC/41A
 
-   * - **CA Tensão Ampla 5kW**
-     - 100-240 VCA / 16 A / Monofásico / 50-60 Hz
-     - 5000 W / 48 VCC / 104 A
+   * - **AC tensão ampla 5kW**
+     - 100-240VAC/16A/unidade única/50-60Hz
+     - 5000W/48VAC/104A
 
 .. warning:: 
 	Antes de conectar os fios, certifique-se de que a energia esteja desligada e afixe uma placa de aviso de segurança ao lado.

@@ -39,6 +39,14 @@ Backup de Dados
 
 2. Os dados do pacote de backup incluem dados do sistema de coordenadas da ferramenta, arquivos de configuração do sistema, dados de pontos de ensinamento, programas do usuário, programas de modelo e arquivos de configuração do usuário. Quando o usuário precisar transferir os dados relevantes deste robô para outro robô, esta função pode ser usada para fazê-lo rapidamente.
 
+.. image:: application/051.png
+   :width: 6in
+   :align: center
+
+.. centered:: Figura 14.2‑1-1 Importar backup do pacote de dados
+
+3. A função atual de backup do pacote de dados oferece a opção de escolher se deve sobrescrever a configuração de segurança. Se a configuração de segurança não for sobrescrita, não é necessária a verificação da senha de segurança, e os parâmetros de segurança não são sobrescritos durante o backup do pacote de dados. Se optar por sobrescrever os parâmetros de configuração de segurança, é necessário inserir a senha de segurança. Após a verificação da senha de segurança, os parâmetros de segurança contidos no pacote de backup podem ser usados para sobrescrever os parâmetros de configuração de segurança do controlador atual.
+
 Função de Verificação de Integridade do Pacote de Backup
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

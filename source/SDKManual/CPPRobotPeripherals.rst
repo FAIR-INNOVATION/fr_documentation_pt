@@ -978,56 +978,57 @@ Recuperação de Erro de Arquivo LUA na Extremidade
     */
     errno_t GetAxleLuaEnableStatus(int status[]);
 
-Definir os tipos de dispositivo de extremidade habilitados para LUA
-++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-.. versionadded:: C++SDK-v2.1.5.0
+Definição do tipo de ativação de dispositivos terminais LUA
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 .. code-block:: c++
     :linenos:
 
     /**
-    * @brief Define os tipos de dispositivo de extremidade habilitados para o LUA
-    * @param forceSensorEnable Status de habilitação do sensor de força, 0-desabilitado; 1-habilitado
-    * @param gripperEnable Status de habilitação da garra, 0-desabilitado; 1-habilitado
-    * @param IOEnable Status de habilitação do dispositivo IO, 0-desabilitado; 1-habilitado
-    * @param dexhandEnable Status de habilitação da mão destra, 0-desabilitado; 1-habilitado
-    * @return  Código de erro
+    * @brief Define o tipo de ativação de dispositivos terminais LUA
+    * @param forceSensorEnable Estado de ativação do sensor de força, 0-não ativado; 1-ativado
+    * @param gripperEnable Estado de ativação da garra, 0-não ativado; 1-ativado
+    * @param IOEnable Estado de ativação do dispositivo IO, 0-não ativado; 1-ativado
+    * @param dexhandEnable Estado de ativação da mão dextra, 0-não ativado; 1-ativado
+    * @param suckerEnable Estado de ativação do dispositivo ventosa terminal, 0-não ativado; 1-ativado;
+    * Padrão -1: quando não passado ou passado como -1, é enviado com os quatro parâmetros originais, compatível com controladores não atualizados
+    * @return Código de erro
     */
-    errno_t SetAxleLuaEnableDeviceType(int forceSensorEnable, int gripperEnable, int IOEnable, int dexhandEnable);
+    errno_t SetAxleLuaEnableDeviceType(int forceSensorEnable, int gripperEnable, int IOEnable, int dexhandEnable, int suckerEnable = -1);
 
-Obter os tipos de dispositivo de extremidade habilitados para LUA
-++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-.. versionadded:: C++SDK-v2.1.5.0
+Obtenção do tipo de ativação de dispositivos terminais LUA
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 .. code-block:: c++
     :linenos:
         
     /**
-    * @brief Obtém os tipos de dispositivo de extremidade habilitados para o LUA
-    * @param enable enable[0]:forceSensorEnable Status de habilitação do sensor de força, 0-desabilitado; 1-habilitado
-    * @param enable enable[1]:gripperEnable Status de habilitação da garra, 0-desabilitado; 1-habilitado
-    * @param enable enable[2]:IOEnable Status de habilitação do dispositivo IO, 0-desabilitado; 1-habilitado
-    * @param enable enable[3]:dexhandEnable Status de habilitação da mão destra, 0-desabilitado; 1-habilitado
+    * @brief Obtém o tipo de ativação de dispositivos terminais LUA (incluindo ventosa terminal)
+    * @param [out] forceSensorEnable Estado de ativação do sensor de força, 0-não ativado; 1-ativado
+    * @param [out] gripperEnable Estado de ativação da garra, 0-não ativado; 1-ativado
+    * @param [out] IOEnable Estado de ativação do dispositivo IO, 0-não ativado; 1-ativado
+    * @param [out] dexhandEnable Estado de ativação do dispositivo mão dextra, 0-não ativado; 1-ativado
+    * @param [out] suckerEnable Estado de ativação do dispositivo ventosa terminal, 0-não ativado; 1-ativado
     * @return Código de erro
     */
-    errno_t GetAxleLuaEnableDeviceType(int* forceSensorEnable, int* gripperEnable, int* IOEnable, int* dexhandEnable);
+    errno_t GetAxleLuaEnableDeviceType(int& forceSensorEnable, int& gripperEnable, int& IOEnable, int& dexhandEnable, int& suckerEnable);
 
-Obter os dispositivos de extremidade atualmente configurados
-++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-.. versionadded:: C++SDK-v2.1.5.0
+Obtenção dos dispositivos terminais atualmente configurados
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 .. code-block:: c++
     :linenos:
 
     /**
-    * @brief Obtém os dispositivos de extremidade atualmente configurados
-    * @param [out] forceSensorEnable Número do dispositivo de sensor de força habilitado, 0-desabilitado; 1-habilitado
-    * @param [out] gripperEnable Número do dispositivo de garra habilitado, 0-desabilitado; 1-habilitado
-    * @param [out] IODeviceEnable Número do dispositivo IO habilitado, 0-desabilitado; 1-habilitado
-    * @param [out] decHandEnable Número do dispositivo de mão destra habilitado, 0-desabilitado; 1-habilitado
+    * @brief Obtém os dispositivos terminais atualmente configurados (incluindo ventosa terminal)
+    * @param [out] forceSensorEnable Número do dispositivo ativado do sensor de força, 0-não ativado; 1-ativado
+    * @param [out] gripperEnable Número do dispositivo ativado da garra, 0-não ativado; 1-ativado
+    * @param [out] IODeviceEnable Número do dispositivo ativado IO, 0-não ativado; 1-ativado
+    * @param [out] decHandEnable Número do dispositivo ativado mão dextra, 0-não ativado; 1-ativado
+    * @param [out] suckerEnable Número do dispositivo ativado ventosa terminal, 0-não ativado; 1-ativado (itens 40~47 da string separada por vírgulas)
     * @return Código de erro
     */
-    errno_t GetAxleLuaEnableDevice(int forceSensorEnable[], int gripperEnable[], int IODeviceEnable[], int decHandEnable[]);
+    errno_t GetAxleLuaEnableDevice(std::vector<int>& forceSensorEnable, std::vector<int>& gripperEnable, std::vector<int>& IODeviceEnable, std::vector<int>& decHandEnable, std::vector<int>& suckerEnable);
 
 Definir as funções de controle de ação da garra habilitadas
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -2536,4 +2537,228 @@ Exemplo de Código de Configuração e Movimento da Mão Destra no Efetuador Fin
     }
     printf("Teste concluído (definição/leitura de chaves de função + ativação + 10 movimentos alternados).");
     return 0;
+    }    
+
+Definição da ativação dos códigos de função de controle da ação da ventosa terminal
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Define a ativação dos códigos de função de controle da ação da ventosa terminal
+    * @param [in] id Número da estação
+    * @param [in] func Array de códigos de função, comprimento 16, índices 0~15 correspondem a Bit0~Bit15:
+    * 0-inicialização da ventosa; 1-definir vácuo máximo do canal um; 2-definir vácuo mínimo do canal um;
+    * 3-definir vácuo máximo do canal dois; 4-definir vácuo mínimo do canal dois; 5-ler estado do canal um; 6-ler estado do canal dois;
+    * 7-ler estado de inicialização; 8-ler código de falha; 9-ler vácuo real do canal um; 10-ler vácuo real do canal dois;
+    * 11-ativação do controle do canal um; 12-ativação do controle do canal dois;
+    * Cada item: 0-não ativado; 1-ativado
+    * @return Código de erro
+    */
+    errno_t SetAxleSuckerFunc(int id, const std::vector<int>& func);
+
+Obtenção dos códigos de função de controle da ação da ventosa terminal
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Obtém os códigos de função de controle da ação da ventosa terminal
+    * @param [in] id Número da estação
+    * @param [out] func Array de códigos de função, comprimento 16, índices 0~15 correspondem a Bit0~Bit15, significado igual a SetAxleSuckerFunc
+    * @return Código de erro
+    */
+    errno_t GetAxleSuckerFunc(int id, std::vector<int>& func);
+
+Definição dos parâmetros de controle da ventosa terminal
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Define os parâmetros de controle da ventosa terminal
+    * @param [in] id Número da estação
+    * @param [in] channel Ativação do canal, comprimento 4: channel[0]=1-ativado, 0-não ativado (índices 0-3 correspondem ao canal 1-canal 4)
+    * @param [in] minPress Vácuo mínimo, comprimento 4
+    * @param [in] maxPress Vácuo máximo (código de erro da ventosa), comprimento 4
+    * @param [in] time Tempo de timeout (ms)
+    * @return Código de erro
+    */
+    errno_t SetAxleSuckerCtrl(int id, const std::vector<int>& channel, const std::vector<int>& minPress, const std::vector<int>& maxPress, int time);
+
+Ativação/reinício da ventosa
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Ativação/reinício da ventosa
+    * @param [in] id Número da estação
+    * @param [in] act 1-ativar; 0-reiniciar
+    * @return Código de erro
+    */
+    errno_t SetAxleSuckerAct(int id, int act);
+
+Obtenção do estado da ventosa terminal
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Obtém o estado da ventosa terminal
+    * @param [in] channel Canal da ventosa; 0-3 (correspondentes ao canal 1-canal 4)
+    * @param [out] enable Estado de ativação
+    * @param [out] done Estado de conclusão da sucção
+    * @param [out] vacuumValue Valor de vácuo
+    * @param [out] error Código de erro da ventosa
+    * @return Código de erro
+    */
+    errno_t GetAxleSuckerState(int channel, int& enable, int& done, int& vacuumValue, int& error);
+
+Aguardar o sinal de conclusão da sucção da ventosa terminal
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Aguarda o sinal de conclusão da sucção da ventosa terminal
+    * @param [in] channel Canal da ventosa; 0-3 (correspondentes ao canal 1-canal 4)
+    * @param [in] timeout Tempo de timeout (ms), -1 significa aguardar para sempre
+    * @param [in] state Estado: 0-nenhum objeto sugado; 1-objeto sugado; 2-objeto destacado
+    * @param [in] strategy Estratégia de timeout: 0-erro e parada; 1-continuar em execução
+    * @return Código de erro
+    */
+    errno_t WaitAxleSuckerState(int channel, int timeout, int state, int strategy);
+
+Exemplo de código da interface da ventosa terminal
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    void TestAxleSucker()
+    {
+        ROBOT_STATE_PKG pkg = {};
+        FRRobot robot;
+        robot.LoggerInit();
+        robot.SetLoggerLevel(1);
+        robot.SetReConnectParam(true, 30000, 500);
+        int rtn = robot.RPC("192.168.57.2");
+        if (rtn != 0)
+        {
+            return;
+        }
+        JointPos j1(168.610, -49.414, 19.171, -59.520, -90.466, -9.516);
+        JointPos j2(168.610, -53.606, 31.351, -67.508, -90.466, -9.516);
+        DescPose d1(725.139, -42.866, 573.293, 179.690, -0.420, -91.872);
+        DescPose d2(725.147, -42.866, 543.279, 179.689, -0.421, -91.872);
+        ExaxisPos ex(0.0f, 0.0f, 0.0f, 0.0f);
+        DescPose zeroOff(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+        int id = 1;                                 // Número da estação
+        // Ativação do dispositivo terminal: ativar a ventosa terminal e reler para confirmar (quando o parâmetro da ventosa não é passado, ainda é enviado com os quatro parâmetros originais)
+        int forceEn = 0;
+        int gripEn = 0;
+        int ioEn = 0;
+        int dexEn = 0;
+        int suckEn = 0;
+        rtn = robot.GetAxleLuaEnableDeviceType(forceEn, gripEn, ioEn, dexEn, suckEn);
+        std::cout << "GetAxleLuaEnableDeviceType rtn=" << rtn
+            << ", force=" << forceEn
+            << ", gripper=" << gripEn
+            << ", io=" << ioEn
+            << ", dexhand=" << dexEn
+            << ", sucker=" << suckEn << std::endl;
+        rtn = robot.SetAxleLuaEnableDeviceType(forceEn, gripEn, ioEn, dexEn, 1);
+        std::cout << "SetAxleLuaEnableDeviceType(sucker=1): " << rtn << std::endl;
+        rtn = robot.GetAxleLuaEnableDeviceType(forceEn, gripEn, ioEn, dexEn, suckEn);
+        std::cout << "GetAxleLuaEnableDeviceType(after set) rtn=" << rtn
+            << ", sucker=" << suckEn << std::endl;
+        std::vector<int> forceArr(8, 0);
+        std::vector<int> gripperArr(8, 0);
+        std::vector<int> ioArr(8, 0);
+        std::vector<int> dexArr(8, 0);
+        std::vector<int> suckArr(8, 0);
+        rtn = robot.GetAxleLuaEnableDevice(forceArr, gripperArr, ioArr, dexArr, suckArr);
+        std::cout << "GetAxleLuaEnableDevice rtn=" << rtn << ", sucker=[";
+        for (size_t i = 0; i < suckArr.size(); i++)
+        {
+            if (i > 0) std::cout << ",";
+            std::cout << suckArr[i];
+        }
+        std::cout << "]" << std::endl;
+        // O array de códigos de função func[0]~func[12] corresponde a Bit0~Bit12, todos ativados
+        // Entre eles, func[11]=Bit11-ativação do controle do canal um, func[12]=Bit12-ativação do controle do canal dois
+        std::vector<int> suckerFunc(16, 0);
+        for (int i = 0; i <= 12; i++)
+        {
+            suckerFunc[i] = 1;
+        }
+        rtn = robot.SetAxleSuckerFunc(id, suckerFunc);
+        std::cout << "SetAxleSuckerFunc: " << rtn << std::endl;
+        // Relê os 16 códigos de função: func[11]/func[12] são a ativação do controle do canal um/canal dois
+        std::vector<int> funcValue(16, 0);
+        rtn = robot.GetAxleSuckerFunc(id, funcValue);
+        std::cout << "GetAxleSuckerFunc rtn=" << rtn << ", value=[";
+        for (size_t i = 0; i < funcValue.size(); i++)
+        {
+            if (i > 0) std::cout << ",";
+            std::cout << funcValue[i];
+        }
+        std::cout << "]" << std::endl;
+        rtn = robot.SetAxleSuckerAct(id, 0);        // 0-reiniciar
+        std::cout << "SetAxleSuckerAct(0): " << rtn << std::endl;
+        rtn = robot.SetAxleSuckerAct(id, 1);        // 1-ativar
+        std::cout << "SetAxleSuckerAct(1): " << rtn << std::endl;
+        std::this_thread::sleep_for(std::chrono::milliseconds(2000));
+        rtn = robot.MoveL(&j2, &d2, 0, 0, 100, 100, 100, -1, 0, &ex, 0, 0, &zeroOff, 100, 0, 0, 10);
+        std::cout << "moveL errcode:" << rtn << std::endl;
+        std::vector<int> channel = { 1, 1, 0, 0 };               // 1-ativado; 0-não ativado
+        std::vector<int> minPress = { 60, 60, 0, 0 };            // Vácuo mínimo
+        std::vector<int> maxPress = { 70, 70, 0, 0 };            // Vácuo máximo
+        rtn = robot.SetAxleSuckerCtrl(id, channel, minPress, maxPress, 6000);
+        std::cout << "SetAxleSuckerCtrl: " << rtn << std::endl;
+        // Aguarda o canal 1 (channel=0) sugar um objeto:
+        rtn = robot.WaitAxleSuckerState(0, 6000, 1, 0);
+        // Aguarda o canal 2 (channel=1) sugar um objeto:
+        rtn = robot.WaitAxleSuckerState(1, 6000, 1, 0);
+        std::cout << "WaitAxleSuckerState: " << rtn << std::endl;
+        int count = 10;
+        for (int i = 0; i < count; i++)
+        {
+            // channel 0~3 correspondem em ordem ao canal 1~canal 4; aqui são impressos os dados dos dois primeiros canais
+            for (int ch = 0; ch < 2; ch++)
+            {
+                int enable = 0;
+                int done = 0;
+                int vacuumValue = 0;
+                int error = 0;
+                rtn = robot.GetAxleSuckerState(ch, enable, done, vacuumValue, error);
+                std::cout << "[" << i + 1 << "/" << count << "] Canal" << ch + 1 << "(channel=" << ch << ")"
+                    << " rtn=" << rtn
+                    << ", enable=" << enable
+                    << ", done=" << done
+                    << ", vacuumValue=" << vacuumValue
+                    << ", error=" << error << std::endl;
+            }
+            std::this_thread::sleep_for(std::chrono::milliseconds(500));
+        }
+        rtn = robot.MoveL(&j1, &d1, 0, 0, 100, 100, 100, -1, 0, &ex, 0, 0, &zeroOff, 100, 0, 0, 10);
+        std::cout << "moveL errcode:" << rtn << std::endl;
+        // Fecha os canais após a espera: o valor original de channel é {1,1,0,0} (ativado), portanto deve ser reatribuído para tudo desligado
+        channel = { 0, 0, 0, 0 };
+        rtn = robot.SetAxleSuckerCtrl(id, channel, minPress, maxPress, 8000);
+        std::cout << "SetAxleSuckerCtrl(fechar canais após a espera): " << rtn << std::endl;
+        // Aguarda o canal 1 (channel=0) liberar o objeto:
+        rtn = robot.WaitAxleSuckerState(0, 6000, 0, 0);
+        // Aguarda o canal 2 (channel=1) liberar o objeto:
+        rtn = robot.WaitAxleSuckerState(1, 6000, 0, 0);
+        std::cout << "WaitAxleSuckerState: " << rtn << std::endl;
+        robot.CloseRPC();
+        robot.Sleep(1000);
     }    

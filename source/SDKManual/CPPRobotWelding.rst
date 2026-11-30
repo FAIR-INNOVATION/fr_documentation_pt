@@ -156,31 +156,84 @@ Definir Tensão de Soldagem
     */
     errno_t WeldingSetVoltage(int ioType, double voltage, int AOIndex, int blend);
 
-Definir Parâmetros de Oscilação
-+++++++++++++++++++++++++++++++++++++++++++++
+Definição dos parâmetros de oscilação
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 .. code-block:: c++
     :linenos:
 
     /**
-     * @brief Define os parâmetros de oscilação
-     * @param [in] weaveNum Número de configuração dos parâmetros de oscilação de soldagem
-     * @param [in] weaveType Tipo de oscilação 0-oscilação triangular plana; 1-oscilação triangular em L vertical; 2-oscilação circular horária; 3-oscilação circular anti-horária; 4-oscilação senoidal plana; 5-oscilação senoidal em L vertical; 6-oscilação triangular vertical; 7-oscilação senoidal vertical
-     * @param [in] weaveFrequency Frequência de oscilação (Hz)
-     * @param [in] weaveIncStayTime Modo de espera 0-ciclo não inclui tempo de espera; 1-ciclo inclui tempo de espera
-     * @param [in] weaveRange Amplitude de oscilação (mm)
-     * @param [in] weaveLeftRange Comprimento da corda esquerda da oscilação triangular vertical (mm)
-     * @param [in] weaveRightRange Comprimento da corda direita da oscilação triangular vertical (mm)
-     * @param [in] additionalStayTime Tempo de permanência no ponto vertical da oscilação triangular vertical (mm)
-     * @param [in] weaveLeftStayTime Tempo de permanência à esquerda da oscilação (ms)
-     * @param [in] weaveRightStayTime Tempo de permanência à direita da oscilação (ms)
-     * @param [in] weaveCircleRadio Oscilação circular - taxa de retorno (0-100%)
-     * @param [in] weaveStationary Espera na posição de oscilação, 0-posição continua se movendo durante o tempo de espera; 1-posição permanece estática durante o tempo de espera
-     * @param [in] weaveYawAngle Ângulo de direção da oscilação (rotação em torno do eixo Z da oscilação), em graus
-     * @param [in] weaveRotAngle Ângulo de inclinação da direção da oscilação (deflexão em torno do eixo X da oscilação), em graus
-     * @return Código de erro
-     */
-     errno_t WeaveSetPara(int weaveNum, int weaveType, double weaveFrequency, int weaveIncStayTime, double weaveRange, double weaveLeftRange, double weaveRightRange, int additionalStayTime, int weaveLeftStayTime, int weaveRightStayTime, int weaveCircleRadio, int weaveStationary, double weaveYawAngle, double weaveRotAngle = 0);
+    * @brief Define os parâmetros de oscilação
+    * @param [in] weaveNum Número de configuração dos parâmetros de oscilação [0-7]
+    * @param [in] weaveType Tipo de oscilação: 0-oscilação de onda triangular (LIN/ARC/Circle); 1-oscilação de onda triangular em L vertical (LIN/ARC/Circle); 2-oscilação circular no sentido horário (LIN); 3-oscilação circular no sentido anti-horário (LIN); 4-oscilação de onda senoidal (LIN/ARC/Circle); 5-oscilação de onda senoidal em L vertical (LIN/ARC/Circle); 6-oscilação triangular para soldagem vertical [0-9]
+    * @param [in] weaveFrequency Frequência de oscilação (Hz) [>0]
+    * @param [in] weaveIncStayTime Tempo de espera da oscilação: 0-o ciclo não inclui tempo de espera; 1-o ciclo inclui tempo de espera [0-1]
+    * @param [in] weaveRange Amplitude de oscilação (mm) [>0]
+    * @param [in] weaveLeftRange Comprimento do lado esquerdo da oscilação triangular vertical (mm) [>=0]
+    * @param [in] weaveRightRange Comprimento do lado direito da oscilação triangular vertical (mm) [>=]
+    * @param [in] additionalStayTime Tempo de permanência no ponto zero da oscilação triangular vertical (mm) [>=0]
+    * @param [in] weaveLeftStayTime Tempo de permanência à esquerda da oscilação (ms) [>=0]
+    * @param [in] weaveRightStayTime Tempo de permanência à direita da oscilação (ms) [>=0]
+    * @param [in] weaveCircleRadio Oscilação circular-taxa de retorno (0-100%)
+    * @param [in] weaveStationary Espera da posição de oscilação: 0-a posição continua a mover-se durante o tempo de espera; 1-a posição fica estacionária durante o tempo de espera [0-1]
+    * @param [in] weaveYawAngle Ângulo de azimute da direção de oscilação (rotação em torno do eixo Z de oscilação), unidade ° [-180-180]
+    * @param [in] weaveRotAngle Ângulo de rolagem da direção de oscilação (deflexão em torno do eixo X de oscilação), unidade ° [-180-180]
+    * @param [in] weavePendulumLength Comprimento do pêndulo da oscilação pendular, unidade mm 
+    * @param [in] weavePendulumAngle Ângulo do pêndulo da oscilação pendular, unidade °
+    * @return Código de erro
+    */
+    errno_t WeaveSetPara(int weaveNum, int weaveType, double weaveFrequency, int weaveIncStayTime, double weaveRange, double weaveLeftRange, double weaveRightRange, int additionalStayTime, int weaveLeftStayTime,  int weaveRightStayTime, int weaveCircleRadio, int weaveStationary, double weaveYawAngle,  double weaveRotAngle = 0, double weavePendulumLength = 0, double weavePendulumAngle = 0);
+
+Exemplo de código de configuração dos parâmetros de oscilação pendular
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: c++
+    :linenos:
+
+    int TestWeaveWithSwing()
+    {
+        ROBOT_STATE_PKG pkg = {};
+        FRRobot robot;
+        robot.LoggerInit();
+        robot.SetLoggerLevel(1);
+        robot.SetReConnectParam(true, 30000, 500);
+        int rtn = robot.RPC("192.168.58.2");
+        if (rtn != 0)
+        {
+            return -1;
+        }
+        JointPos j1(-72.561, -38.933, 92.047, -143.101, -90.000, 17.439);
+        JointPos j2(-100.211, -44.358, 105.565, -151.192, -90.007, -10.211);
+        DescPose desc_pos1(-300.008, 599.999, -199.999, -0.013, -0.004, 0.000);
+        DescPose desc_pos2(-0.004, 599.977, -200.038, -0.017, -0.004, 0.000);
+        DescPose offset_pos(0, 0, 0, 0, 0, 0);
+        ExaxisPos epos(0, 0, 0, 0);
+        int tool = 1;
+        int user = 0;
+        float vel = 100.0;
+        float acc = 100.0;
+        float ovl = 100.0;
+        float oacc = 100.0;
+        float blendT = -1.0;
+        float blendR = -1.0;
+        uint8_t flag = 0;
+        uint8_t search = 0;
+        int blendMode = 0;
+        int velAccMode = 0;
+        robot.SetSpeed(5);
+        rtn = robot.WeaveSetPara(0, 10, 1.000000, 0, 2.000000, 0.000000, 0.000000, 0, 50, 80, 0, 1, 0.000000, 0.000000, 20, 15);
+        cout << "rtn is: " << rtn << endl;
+        rtn = robot.MoveJ(&j1, &desc_pos1, tool, user, vel, acc, ovl, &epos, blendT, flag, &offset_pos);
+        printf("movej errcode:%d\n", rtn);
+        robot.WeaveStart(0);
+        rtn = robot.MoveL(&j2, &desc_pos2, tool, user, vel, acc, ovl, blendR, blendMode, &epos, search, flag, &offset_pos, oacc, velAccMode);
+        printf("movel errcode:%d\n", rtn);
+        robot.WeaveEnd(0);
+        robot.Sleep(1000);
+        robot.CloseRPC();
+        robot.Sleep(1000);
+        return 0;
+    }
 
 Exemplo de Código para Definir Parâmetros de Soldagem
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -2196,4 +2249,440 @@ Exemplo de Código de Velocidade e Deslocamento em Tempo Real da Oscilação
     std::cout << "============================================================" << std::endl;
     std::cout << " Teste de Velocidade e Deslocamento em Tempo Real da Oscilação Concluído" << std::endl;
     std::cout << "============================================================" << std::endl;
+    }
+
+Definição do offset em tempo real do movimento
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Define o offset em tempo real do movimento
+    * @param [in] mode Sistema de coordenadas de oscilação; 0-sistema de coordenadas da peça; 1-sistema de coordenadas base; 2-sistema de coordenadas da ferramenta; 3-sistema de coordenadas de oscilação
+    * @param [in] offset Offset em tempo real [mm, °]
+    * @return Código de erro
+    */
+    errno_t SetCartOffsetRT(int mode, DescPose offset);
+
+Exemplo de código para definir o offset em tempo real do movimento
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    void cartOffsetPos(FRRobot* pRobot)
+    {
+        double inputVal = 0.0;
+        while (true)
+        {
+            std::cout << "Please input offset y value: ";
+            if (std::cin >> inputVal)
+            {
+                DescPose offsetPos = {};
+                offsetPos.tran.y = inputVal;
+                pRobot->SetCartOffsetRT(1, offsetPos);
+            }
+            else
+            {
+                // Erro de entrada, limpa o estado do cin
+                std::cin.clear();
+                std::cin.ignore();
+                std::cout << "Invalid number!" << std::endl;
+            }
+        }
+    }
+    int TestSetCartOffsetRT()
+    {
+        ROBOT_STATE_PKG pkg = {};
+        FRRobot robot;
+        robot.LoggerInit();
+        robot.SetLoggerLevel(1);
+        robot.SetReConnectParam(true, 30000, 500);
+        int rtn = robot.RPC("192.168.58.2");
+        if (rtn != 0)
+        {
+            return -1;
+        }
+        std::thread th(cartOffsetPos, &robot);
+        JointPos j1(-72.561, -38.933, 92.047, -143.101, -90.000, 17.439);
+        JointPos j2(-100.211, -44.358, 105.565, -151.192, -90.007, -10.211);
+        DescPose d1(-300.008, 599.999, -199.999, -0.013, -0.004, 0.000);
+        DescPose d2(-0.004, 599.977, -200.038, -0.017, -0.004, 0.000);
+        ExaxisPos ex(0.0, 0.0, 0.0, 0.0);
+        DescPose zeroOff(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+        while (true)
+        {
+            rtn = robot.MoveL(&j1, &d1, 1, 0, 100, 100, 100, -1, 0, &ex, 0, 0, &zeroOff, 100, 0, 0, 10);
+            rtn = robot.MoveL(&j2, &d2, 1, 0, 100, 100, 100, -1, 0, &ex, 0, 0, &zeroOff, 100, 0, 0, 10);
+        }
+        robot.CloseRPC();
+        robot.Sleep(1000);
+        return 0;
+    }
+
+Definição do tipo de soldagem
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Define o tipo de soldagem
+    * @param [in] type 0-soldagem a arco; 1-soldagem a laser
+    * @return Código de erro
+    */
+    errno_t SetWeldType(int type);
+
+Definição do fabricante da máquina de solda
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Define o fabricante da máquina de solda
+    * @param [in] value 101-Megmeet; 102-OTC; 103-Panasonic; 104-Miller; 1001-everlast soldagem a laser
+    * @return Código de erro
+    */
+    errno_t SetWeldCompany(int value);
+
+Definição da velocidade de alimentação do arame
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Define a velocidade de alimentação do arame
+    * @param [in] io_type 0-IO; 1-UDP; 2-modbusTCP
+    * @param [in] status Valor da velocidade de alimentação do arame
+    * @return Código de erro
+    */
+    errno_t SetWeldWFS(int io_type, double status);
+
+Definição do comprimento do arco de soldagem
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+    
+    /**
+    * @brief Define o comprimento do arco de soldagem
+    * @param [in] io_type 0-IO; 1-UDP; 2-modbusTCP
+    * @param [in] status Comprimento do arco
+    * @return Código de erro
+    */
+    errno_t SetWeldArcLen(int io_type, int status);
+
+Definição do valor de controle do arco
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Define o valor de controle do arco
+    * @param [in] io_type 0-IO; 1-UDP; 2-modbusTCP
+    * @param [in] status Valor de controle do arco
+    * @return Código de erro
+    */
+    errno_t SetWeldArcCtrl(int io_type, int status);
+
+Definição do número do slot do programa
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Define o número do slot do programa
+    * @param [in] io_type 0-IO; 1-UDP; 2-modbusTCP
+    * @param [in] status Valor do número do slot do programa
+    * @return Código de erro
+    */
+    errno_t SetWeldSlot(int io_type, int status);
+
+Definição do DO "proibição de soldagem"
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Define o DO "proibição de soldagem"
+    * @param [in] io_type 0-IO; 1-UDP; 2-modbusTCP
+    * @param [in] status 0-desativar "proibição de soldagem"; 1-ativar "proibição de soldagem"
+    * @return Código de erro
+    */
+    errno_t SetWeldDisable(int io_type, int status);
+
+Definição do número de sequência da palavra de controle personalizada UDP da velocidade de alimentação do arame
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Define o número de sequência da palavra de controle personalizada UDP da velocidade de alimentação do arame
+    * @param [in] udpNum Número de sequência da palavra de controle personalizada UDP, padrão 44
+    * @return Código de erro
+    */
+    errno_t SetweldWFSUdpNum(int udpNum);
+
+Definição do número de sequência da palavra de controle personalizada UDP do comprimento do arco
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Define o número de sequência da palavra de controle personalizada UDP do comprimento do arco
+    * @param [in] udpNum Número de sequência da palavra de controle personalizada UDP, padrão 45
+    * @return Código de erro
+    */
+    errno_t SetWeldArcLenUdpNum(int udpNum);
+
+Definição do número de sequência da palavra de controle personalizada UDP do controle do arco
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Define o número de sequência da palavra de controle personalizada UDP do controle do arco
+    * @param [in] udpNum Número de sequência da palavra de controle personalizada UDP, padrão 46
+    * @return Código de erro
+    */
+    errno_t SetWeldArcCtrlUdpNum(int udpNum);
+
+Definição do número de sequência da palavra de controle personalizada UDP do número do slot do programa
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Define o número de sequência da palavra de controle personalizada UDP do número do slot do programa
+    * @param [in] udpNum Número de sequência da palavra de controle personalizada UDP, padrão 47
+    * @return Código de erro
+    */
+    errno_t SetWeldSlotUdpNum(int udpNum);
+
+Definição do número de sequência DO estendido UDP de "proibição de soldagem"
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Define o número de sequência DO estendido UDP de "proibição de soldagem"
+    * @param [in] DONum Número de sequência DO estendido UDP, padrão 18
+    * @return Código de erro
+    */
+    errno_t SetWeldDisableExtDoNum(int DONum);
+
+Definição do número de sequência DI estendido UDP de "estado sinérgico"
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Define o número de sequência DI estendido UDP de "estado sinérgico"
+    * @param [in] DINum Número de sequência DI estendido UDP, padrão -1 não ativado
+    * @return Código de erro
+    */
+    errno_t SetWeldSynStateExtDINum(int DINum);
+
+Exemplo de código de definição da máquina de solda
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    int TestWeldSetParam()
+    {
+        ROBOT_STATE_PKG pkg = {};
+        FRRobot robot;
+        robot.LoggerInit();
+        robot.SetLoggerLevel(1);
+        robot.SetReConnectParam(true, 300000, 500);
+        robot.AddRobotRealtimeState(RobotState::WeldVoltage);
+        robot.AddRobotRealtimeState(RobotState::WeldCurrent);
+        int rtn = robot.RPC("192.168.58.2");
+        if (rtn != 0)
+        {
+            return -1;
+        }
+        JointPos j1(-115.844, -49.503, 92.747, -133.077, -89.998, -25.868);
+        JointPos j2(-149.585, -45.684, 82.489, -126.665, -90.092, -59.608);
+        DescPose d1(198.357, 643.556, 103.910, 179.851, 0.075, 0.023);
+        DescPose d2(565.183, 449.906, 118.825, 179.849, 0.074, 0.023);
+        ExaxisPos ex(0.0f, 0.0f, 0.0f, 0.0f);
+        DescPose zeroOff(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+        // 1) Selecionar soldagem a arco e máquina de solda Miller; depois io_type=1 envia pelo link UDP
+        rtn = robot.SetWeldType(0);                 // 0-soldagem a arco; 1-soldagem a laser
+        printf("SetWeldType(soldagem a arco): %d\n", rtn);
+        rtn = robot.SetWeldCompany(104);            // 104-Miller
+        printf("SetWeldCompany(Miller): %d\n", rtn);
+        rtn = robot.ExtDevLoadUDPDriver();          // Estabelecer a comunicação periférica UDP do robô
+        printf("ExtDevLoadUDPDriver: %d\n", rtn);
+        robot.Sleep(2000);
+        rtn = robot.MoveL(&j1, &d1, 0, 0, 100, 100, 100, -1, 0, &ex, 0, 0, &zeroOff, 100, 0, 0, 10);
+        printf("moveL errcode:%d\n", rtn);
+        // 2) Palavras de controle padrão 44~47 → D242~D245
+        rtn = robot.SetweldWFSUdpNum(44);
+        printf("SetweldWFSUdpNum(44): %d\n", rtn);
+        rtn = robot.SetWeldArcLenUdpNum(45);
+        printf("SetWeldArcLenUdpNum(45): %d\n", rtn);
+        rtn = robot.SetWeldArcCtrlUdpNum(46);
+        printf("SetWeldArcCtrlUdpNum(46): %d\n", rtn);
+        rtn = robot.SetWeldSlotUdpNum(47);
+        printf("SetWeldSlotUdpNum(47): %d\n", rtn);
+        robot.Sleep(3000);
+        rtn = robot.SetWeldWFS(1, 300.0);           // Velocidade de alimentação do arame 300 (double)
+        printf("SetWeldWFS(300): %d\n", rtn);
+        rtn = robot.SetWeldArcLen(1, 0);            // Comprimento do arco 0 (500 é o valor médio)
+        printf("SetWeldArcLen(0): %d\n", rtn);
+        rtn = robot.SetWeldArcCtrl(1, 25);          // Controle do arco 25 (valor padrão)
+        printf("SetWeldArcCtrl(25): %d\n", rtn);
+        rtn = robot.SetWeldSlot(1, 1);              // Número do slot do programa 1
+        printf("SetWeldSlot(1): %d\n", rtn);
+        printf(">>> Confirme se o PLC D242~D245 foi atualizado para 300/0/25/1\n");
+        robot.Sleep(3000);
+        rtn = robot.MoveL(&j2, &d2, 0, 0, 100, 100, 100, -1, 0, &ex, 0, 0, &zeroOff, 100, 0, 0, 10);
+        printf("moveL errcode:%d\n", rtn);
+        // 3) Alterar as palavras de controle personalizadas para 48~51 → D246~D249
+        rtn = robot.SetweldWFSUdpNum(48);
+        printf("SetweldWFSUdpNum(48): %d\n", rtn);
+        rtn = robot.SetWeldArcLenUdpNum(49);
+        printf("SetWeldArcLenUdpNum(49): %d\n", rtn);
+        rtn = robot.SetWeldArcCtrlUdpNum(50);
+        printf("SetWeldArcCtrlUdpNum(50): %d\n", rtn);
+        rtn = robot.SetWeldSlotUdpNum(51);
+        printf("SetWeldSlotUdpNum(51): %d\n", rtn);
+        robot.Sleep(3000);
+        // 4) Escrever o mesmo grupo de palavras de controle (48~51) por 10 ciclos consecutivos: cada um dos 4 valores +1 por ciclo, intervalo de 2 segundos, para o PLC observar D246~D249
+        for (int i = 1; i <= 10; i++)
+        {
+            double wfs = 350.0 + i;
+            int arcLen = 10 + i;
+            int arcCtrl = 30 + i;
+            int slot = 1 + (i - 1) % 8;             // Faixa do número do slot 1~8, retorna ao início quando excedido
+            rtn = robot.SetWeldWFS(1, wfs);
+            rtn = robot.SetWeldArcLen(1, arcLen);
+            rtn = robot.SetWeldArcCtrl(1, arcCtrl);
+            rtn = robot.SetWeldSlot(1, slot);
+            printf(">>> [%d/10] D246~D249 devem ser atualizados para %.2f/%d/%d/%d\n", i, wfs, arcLen, arcCtrl, slot);
+            robot.Sleep(500);
+        }
+        rtn = robot.MoveL(&j1, &d1, 0, 0, 100, 100, 100, -1, 0, &ex, 0, 0, &zeroOff, 100, 0, 0, 10);
+        printf("moveL errcode:%d\n", rtn);
+        // 5) Proibição de soldagem: o número de sequência DO estendido padrão é 18, correspondendo ao bit 2 de D257
+        rtn = robot.SetWeldDisableExtDoNum(18);
+        printf("SetWeldDisableExtDoNum(18): %d\n", rtn);
+        rtn = robot.SetWeldDisable(1, 1);
+        printf("SetWeldDisable(1): %d\n", rtn);
+        printf(">>> Confirme se o PLC D257.2 foi definido como 1 e retornará automaticamente para 0 após 5 segundos\n");
+        robot.Sleep(1500);
+        rtn = robot.SetWeldDisable(1, 0);
+        printf("SetWeldDisable(0): %d\n", rtn);
+        rtn = robot.MoveL(&j2, &d2, 0, 0, 100, 100, 100, -1, 0, &ex, 0, 0, &zeroOff, 100, 0, 0, 10);
+        printf("moveL errcode:%d\n", rtn);
+        robot.Sleep(1000);
+        robot.CloseRPC();
+        robot.Sleep(1000);
+    }
+
+Obtenção do "estado sinérgico"
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Obtém o "estado sinérgico"
+    * @param [in] io_type 0-IO; 1-UDP; 2-modbusTCP
+    * @param [out] synState 0-não sinérgico; 1-sinérgico
+    * @return Código de erro
+    */
+    errno_t GetWeldSynState(int io_type, int& synState);
+
+Definição do número de sequência da palavra de estado personalizada UDP da "velocidade de alimentação do arame"
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Define o número de sequência da palavra de estado personalizada UDP da "velocidade de alimentação do arame"
+    * @param [in] udpNum Número de sequência da palavra de estado personalizada UDP, padrão 47
+    * @return Código de erro
+    */
+    errno_t SetWeldWfsFeedbackUdpNum(int udpNum);
+
+Obtenção do valor atual da "velocidade de alimentação do arame"
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Obtém o valor atual da "velocidade de alimentação do arame"
+    * @param [in] io_type 0-IO; 1-UDP; 2-modbusTCP
+    * @param [out] weldWfsFdbk Velocidade de alimentação do arame atual
+    * @return Código de erro
+    */
+    errno_t GetWeldWfsFeedback(int io_type, double& weldWfsFdbk);
+
+Exemplo de código de impressão da retroalimentação da máquina de solda
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    int TestWeldFeedback()
+    {
+        ROBOT_STATE_PKG pkg = {};
+        FRRobot robot;
+        robot.LoggerInit();
+        robot.SetLoggerLevel(1);
+        robot.SetReConnectParam(true, 300000, 500);
+        robot.AddRobotRealtimeState(RobotState::WeldVoltage);
+        robot.AddRobotRealtimeState(RobotState::WeldCurrent);
+        int rtn = robot.RPC("192.168.58.2");
+        if (rtn != 0)
+        {
+            return -1;
+        }
+        rtn = robot.SetWeldType(0);                 // 0-soldagem a arco; 1-soldagem a laser
+        printf("SetWeldType(soldagem a arco): %d\n", rtn);
+        rtn = robot.SetWeldCompany(104);            // 104-Miller
+        printf("SetWeldCompany(Miller): %d\n", rtn);
+        rtn = robot.ExtDevLoadUDPDriver();          // Estabelecer a comunicação periférica UDP do robô
+        printf("ExtDevLoadUDPDriver: %d\n", rtn);
+        rtn = robot.SetWeldSynStateExtDINum(0);     // Definir o DI para o estado sinérgico
+        printf("SetWeldSynStateExtDINum: %d\n", rtn);
+        rtn = robot.SetWeldWfsFeedbackUdpNum(47);   // Definir o número de sequência da palavra de estado UDP para a retroalimentação da velocidade de alimentação do arame
+        printf("SetWeldWfsFeedbackUdpNum(47): %d\n", rtn);
+        robot.Sleep(3000);
+        int count = 1800;
+        for (int i = 0; i < count; i++)
+        {
+            int stateRtn = robot.GetRobotRealTimeState(&pkg);
+            double wfs = 0.0;
+            int wfsRtn = robot.GetWeldWfsFeedback(1, wfs);      // io_type=1 UDP
+            int synState = -1;
+            int synRtn = robot.GetWeldSynState(1, synState);    // io_type=1 UDP
+            int mainCode = 0;
+            int subCode = 0;
+            int errRtn = robot.GetRobotErrorCode(&mainCode, &subCode);
+            printf("[%d] Tensão=%.2fV Corrente=%.2fA VelocidadeAlimentaçãoArame=%.2f(rtn=%d) Sinérgico=%d(rtn=%d) FalhaPrincipal=%d FalhaSec=%d(rtn=%d) EstadoRtn=%d\n",
+                i, pkg.weldVoltage, pkg.weldCurrent, wfs, wfsRtn, synState, synRtn, mainCode, subCode, errRtn, stateRtn);
+            robot.Sleep(500);
+        }
+        robot.Sleep(1000);
+        robot.CloseRPC();
+        robot.Sleep(1000);
     }

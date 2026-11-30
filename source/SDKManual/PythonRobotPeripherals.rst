@@ -912,59 +912,62 @@ Obter Estado de Ativação da Execução LUA na Extremidade
     "Valor de Retorno", "- Código de erro: Sucesso-0   Falha - errcode 
     - ``enable``: 0-desativar; 1-ativar"
 
-Definir os tipos de dispositivo de extremidade habilitados para LUA
-+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-.. versionadded:: python SDK-v2.0.5
+Definição do tipo de ativação de dispositivos terminais LUA
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 .. csv-table:: 
     :stub-columns: 1
     :widths: 10 30
 
-    "Protótipo", "``SetAxleLuaEnableDeviceType(self, forceSensorEnable, gripperEnable, IOEnable, dexhandEnable)``"
-    "Descrição", "Define os tipos de dispositivo de extremidade habilitados para o LUA"
+    "Protótipo", "``SetAxleLuaEnableDeviceType(self, forceSensorEnable, gripperEnable, IOEnable, dexhandEnable, suckerEnable=-1)``"
+    "Descrição", "Define o tipo de ativação de dispositivos terminais LUA"
     "Parâmetros obrigatórios", "
-    - ``forceSensorEnable``: Status de habilitação do sensor de força, 0-desabilitado; 1-habilitado
-    - ``gripperEnable``: Status de habilitação da garra, 0-desabilitado; 1-habilitado
-    - ``IOEnable``: Status de habilitação do dispositivo IO, 0-desabilitado; 1-habilitado
-    - ``dexhandEnable``: Status de habilitação da mão destra, 0-desabilitado; 1-habilitado"
+    - ``forceSensorEnable``: Estado de ativação do sensor de força, 0-não ativado; 1-ativado
+    - ``gripperEnable``: Estado de ativação da garra, 0-não ativado; 1-ativado
+    - ``IOEnable``: Estado de ativação do dispositivo IO, 0-não ativado; 1-ativado
+    - ``dexhandEnable``: Estado de ativação da mão dextra, 0-não ativado; 1-ativado
+    - ``suckerEnable``: Estado de ativação do dispositivo ventosa terminal, 0-não ativado; 1-ativado; padrão -1: quando não passado ou passado como -1, é enviado com os quatro parâmetros originais, compatível com controladores não atualizados
+    "
     "Parâmetros padrão", "Nenhum"
-    "Valor de retorno", "Código de erro, 0-sucesso; diferente de zero-erro"
+    "Valor de retorno", "Código de erro Sucesso-0  Erro-errcode "
 
-Obter os tipos de dispositivo de extremidade habilitados para LUA
-+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-.. versionadded:: python SDK-v2.0.5
+Obtenção do tipo de ativação de dispositivos terminais LUA
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 .. csv-table:: 
     :stub-columns: 1
     :widths: 10 30
 
     "Protótipo", "``GetAxleLuaEnableDeviceType()``"
-    "Descrição", "Obtém os tipos de dispositivo de extremidade habilitados para o LUA"
+    "Descrição", "Obtém o tipo de ativação de dispositivos terminais LUA"
     "Parâmetros obrigatórios", "Nenhum"
     "Parâmetros padrão", "Nenhum"
-    "Valor de retorno", "- Código de erro, 0-sucesso; diferente de zero-erro
-    - ``forceSensorEnable``: Status de habilitação do sensor de força, 0-desabilitado; 1-habilitado
-    - ``gripperEnable``: Status de habilitação da garra, 0-desabilitado; 1-habilitado
-    - ``IOEnable``: Status de habilitação do dispositivo IO, 0-desabilitado; 1-habilitado
-    - ``dexhandEnable``: Status de habilitação da mão destra, 0-desabilitado; 1-habilitado"
+    "Valor de retorno", "- Código de erro Sucesso-0  Erro-errcode 
+    - ``forceSensorEnable``: Estado de ativação do sensor de força, 0-não ativado; 1-ativado
+    - ``gripperEnable``: Estado de ativação da garra, 0-não ativado; 1-ativado
+    - ``IOEnable``: Estado de ativação do dispositivo IO, 0-não ativado; 1-ativado
+    - ``dexhandEnable``: Estado de ativação da mão dextra, 0-não ativado; 1-ativado
+    - ``suckerEnable``: Estado de ativação do dispositivo ventosa terminal, 0-não ativado; 1-ativado;
+    "
 
-Obter os dispositivos de extremidade atualmente configurados
-+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-.. versionadded:: python SDK-v2.0.5
+Obtenção dos dispositivos terminais atualmente configurados
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 .. csv-table:: 
     :stub-columns: 1
     :widths: 10 30
 
     "Protótipo", "``GetAxleLuaEnableDevice()``"
-    "Descrição", "Obtém os dispositivos de extremidade atualmente configurados"
+    "Descrição", "Obtém os dispositivos terminais atualmente configurados"
     "Parâmetros obrigatórios", "Nenhum"
     "Parâmetros padrão", "Nenhum"
-    "Valor de retorno", "- Código de erro, 0-sucesso; diferente de zero-erro
-    - ``forceSensorEnable[8]``: Status de habilitação do sensor de força, 0-desabilitado; 1-habilitado
-    - ``gripperEnable[8]``: Status de habilitação da garra, 0-desabilitado; 1-habilitado
-    - ``IOEnable[8]``: Status de habilitação do dispositivo IO, 0-desabilitado; 1-habilitado
-    - ``dexhandEnable``: Status de habilitação da mão destra, 0-desabilitado; 1-habilitado"
+    "Valor de retorno", "- Código de erro Sucesso-0  Erro-errcode 
+    - ``forceSensorEnable[8]``: Estado de ativação do sensor de força, 0-não ativado; 1-ativado
+    - ``gripperEnable[8]``: Estado de ativação da garra, 0-não ativado; 1-ativado
+    - ``IOEnable[8]``: Estado de ativação do dispositivo IO, 0-não ativado; 1-ativado
+    - ``dexhandEnable``: Estado de ativação da mão dextra, 0-não ativado; 1-ativado
+    - ``suckerEnable``: Número do dispositivo ativado ventosa terminal, 0-não ativado; 1-ativado (itens 40~47 da string separada por vírgulas)
+    "
 
 Definir as funções de controle de ação da garra habilitadas
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -2347,3 +2350,235 @@ Exemplo de Código de Reprodução de Gravação a Laser + Oscilação Normal
     # Finalizar oscilação normal
     rtn = robot.WeaveEnd(0)
     print(f"WeaveEnd: {rtn}")        
+
+Definir os códigos de função para ativar o controle de ação da ventosa terminal
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. csv-table:: 
+    :stub-columns: 1
+    :widths: 10 30
+
+    "Protótipo", "``SetAxleSuckerFunc(self, id, func)``"
+    "Descrição", "Define os códigos de função para ativar o controle de ação da ventosa terminal"
+    "Parâmetros obrigatórios", "
+    - ``id``: Número da estação escrava
+    - ``func``: Array de códigos de função, comprimento 16, os índices 0~15 correspondem a Bit0~Bit15, 0-Inicialização da ventosa; 1-Definir vácuo máximo do canal um; 2-Definir vácuo mínimo do canal um;
+    3-Definir vácuo máximo do canal dois; 4-Definir vácuo mínimo do canal dois; 5-Ler status do canal um; 6-Ler status do canal dois;
+    7-Ler status de inicialização; 8-Ler código de falha; 9-Ler vácuo real do canal um; 10-Ler vácuo real do canal dois;
+    11-Habilitação de controle do canal um; 12-Habilitação de controle do canal dois;
+    Cada item 0-Desabilitado; 1-Habilitado"
+    "Parâmetros padrão", "Nenhum"
+    "Valor de retorno", "Código de erro Sucesso-0  Falha- errcode"  
+
+Obter os códigos de função para o controle de ação da ventosa terminal
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. csv-table:: 
+    :stub-columns: 1
+    :widths: 10 30
+
+    "Protótipo", "``GetAxleSuckerFunc(self, id)``"
+    "Descrição", "Obtém os códigos de função para o controle de ação da ventosa terminal"
+    "Parâmetros obrigatórios", "Nenhum"
+    "Parâmetros padrão", "Nenhum"
+    "Valor de retorno", "Código de erro Sucesso-0  Falha- errcode
+    - ``id``: Número da estação escrava
+    - ``func``: Array de códigos de função, comprimento 16, os índices 0~15 correspondem a Bit0~Bit15, significado igual a SetAxleSuckerFunc
+    "  
+  
+Definir os parâmetros de controle da ventosa terminal
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. csv-table:: 
+    :stub-columns: 1
+    :widths: 10 30
+
+    "Protótipo", "``SetAxleSuckerCtrl(self, id, channel, minPress, maxPress, time)``"
+    "Descrição", "Define os parâmetros de controle da ventosa terminal"
+    "Parâmetros obrigatórios", "
+    - ``id``: Número da estação escrava
+    - ``channel``: Habilitação do canal, comprimento 4: channel[0]=1-Habilitado, 0-Desabilitado (os índices 0-3 correspondem aos canais 1-4)
+    - ``minPress``: Vácuo mínimo, comprimento 4
+    - ``maxPress``: Vácuo máximo (código de erro da ventosa), comprimento 4
+    - ``time``: Tempo limite (ms)
+    "
+    "Parâmetros padrão", "Nenhum"
+    "Valor de retorno", "Código de erro Sucesso-0  Falha- errcode"  
+
+Ativar/reiniciar a ventosa
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. csv-table:: 
+    :stub-columns: 1
+    :widths: 10 30
+
+    "Protótipo", "``SetAxleSuckerAct(self, id, act)``"
+    "Descrição", "Ativa/reinicia a ventosa"
+    "Parâmetros obrigatórios", "
+    - ``id``: Número da estação escrava
+    - ``act``: 1-Ativar; 0-Reiniciar
+    "
+    "Parâmetros padrão", "Nenhum"
+    "Valor de retorno", "Código de erro Sucesso-0  Falha- errcode"  
+
+Obter o status da ventosa terminal
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. csv-table:: 
+    :stub-columns: 1
+    :widths: 10 30
+
+    "Protótipo", "``GetAxleSuckerState(self, channel)``"
+    "Descrição", "Obtém o status da ventosa terminal"
+    "Parâmetros obrigatórios", "
+    - ``channel``: Canal da ventosa; 0-3 (correspondendo aos canais 1-4)
+    "
+    "Parâmetros padrão", "Nenhum"
+    "Valor de retorno", "Código de erro Sucesso-0  Falha- errcode
+    - ``enable``: Status de ativação
+    - ``done``: Status de conclusão da sucção
+    - ``vacuumValue``: Valor do vácuo
+    - ``error``: Código de erro da ventosa
+    "  
+
+Aguardar o sinal de conclusão da sucção da ventosa terminal
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. csv-table:: 
+    :stub-columns: 1
+    :widths: 10 30
+
+    "Protótipo", "``WaitAxleSuckerState(self, channel, timeout, state, strategy)``"
+    "Descrição", "Aguarda o sinal de conclusão da sucção da ventosa terminal"
+    "Parâmetros obrigatórios", "
+    - ``channel``: Canal da ventosa; 0-3 (correspondendo aos canais 1-4)
+    - ``timeout``: Tempo limite (ms), -1 significa esperar para sempre
+    - ``state``: Status: 0-Nenhum objeto sugado; 1-Objeto sugado; 2-Objeto desprendido
+    - ``strategy``: Estratégia de tempo limite；0-Erro e parada; 1-Continuar a execução"
+    "Parâmetros padrão", "Nenhum"
+    "Valor de retorno", "Código de erro Sucesso-0  Falha- errcode" 
+
+Exemplo de código da interface da ventosa terminal
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+.. code-block:: python
+    :linenos:  
+
+    from fairino import Robot
+    import time
+
+
+    def main():
+        # Estabelece a conexão com o controlador do robô
+        robot = Robot.RPC('192.168.58.2')
+        time.sleep(0.5)  # Aguarda a conexão e a receção de dados
+
+        print("========== Teste da interface da ventosa terminal ==========")
+
+        # Define os pontos de movimento
+        j1 = [168.610, -49.414, 19.171, -59.520, -90.466, -9.516]
+        j2 = [168.610, -53.606, 31.351, -67.508, -90.466, -9.516]
+        d1 = [725.139, -42.866, 573.293, 179.690, -0.420, -91.872]
+        d2 = [725.147, -42.866, 543.279, 179.689, -0.421, -91.872]
+        ex = [0.0, 0.0, 0.0, 0.0]
+        zeroOff = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+        id = 1  # Número da estação escrava
+
+        # ========== Ativar dispositivo terminal: ativar ventosa e reler ==========
+        rtn, forceEn, gripEn, ioEn, dexEn, suckEn = robot.GetAxleLuaEnableDeviceType()
+        print(f"GetAxleLuaEnableDeviceType rtn={rtn}, force={forceEn}, gripper={gripEn}, io={ioEn}, dexhand={dexEn}, sucker={suckEn}")
+
+        rtn = robot.SetAxleLuaEnableDeviceType(forceEn, gripEn, ioEn, dexEn, 1)
+        print(f"SetAxleLuaEnableDeviceType(sucker=1): {rtn}")
+
+        rtn, forceEn, gripEn, ioEn, dexEn, suckEn = robot.GetAxleLuaEnableDeviceType()
+        print(f"GetAxleLuaEnableDeviceType(after set) rtn={rtn}, sucker={suckEn}")
+
+        # ========== Obter os arrays de dispositivos ativados ==========
+        rtn, forceArr, gripperArr, ioArr, dexArr, suckArr = robot.GetAxleLuaEnableDevice()
+        print(f"GetAxleLuaEnableDevice rtn={rtn}, sucker={suckArr}")
+
+        # ========== Definir os códigos de função da ventosa ==========
+        # func[0]~func[12] correspondem a Bit0~Bit12, todos ativados
+        # func[11]=Bit11-habilitação de controle do canal um, func[12]=Bit12-habilitação de controle do canal dois
+        suckerFunc = [0] * 16
+        for i in range(13):
+            suckerFunc[i] = 1
+
+        rtn = robot.SetAxleSuckerFunc(id, suckerFunc)
+        print(f"SetAxleSuckerFunc: {rtn}")
+
+        # Reler os 16 códigos de função
+        rtn, funcValue = robot.GetAxleSuckerFunc(id)
+        print(f"GetAxleSuckerFunc rtn={rtn}, value={funcValue}")
+
+        # ========== Reiniciar e ativar a ventosa ==========
+        rtn = robot.SetAxleSuckerAct(id, 0)  # 0-reiniciar
+        print(f"SetAxleSuckerAct(0): {rtn}")
+
+        rtn = robot.SetAxleSuckerAct(id, 1)  # 1-ativar
+        print(f"SetAxleSuckerAct(1): {rtn}")
+
+        time.sleep(2)
+
+        # ========== Mover para a posição de sucção ==========
+        rtn = robot.MoveL(desc_pos=d2, tool=0, user=0, joint_pos=j2,
+                        vel=100, acc=100, ovl=100, blendR=-1, blendMode=0,
+                        exaxis_pos=ex, search=0, offset_flag=0, offset_pos=zeroOff,
+                        oacc=100, config=0, velAccParamMode=0, overSpeedStrategy=0, speedPercent=10)
+        print(f"moveL errcode:{rtn}")
+
+        # ========== Definir os parâmetros de controle da ventosa ==========
+        channel = [1, 1, 0, 0]     # 1-habilitado, 0-desabilitado
+        minPress = [60, 60, 0, 0]  # Pressão de vácuo mínima
+        maxPress = [70, 70, 0, 0]  # Pressão de vácuo máxima
+        rtn = robot.SetAxleSuckerCtrl(id, channel, minPress, maxPress, 6000)
+        print(f"SetAxleSuckerCtrl: {rtn}")
+
+        # Aguardar o canal um (channel=0) sugar o objeto
+        rtn = robot.WaitAxleSuckerState(0, 6000, 1, 0)
+        print(f"WaitAxleSuckerState ch0 pick: {rtn}")
+
+        # Aguardar o canal dois (channel=1) sugar o objeto
+        rtn = robot.WaitAxleSuckerState(1, 6000, 1, 0)
+        print(f"WaitAxleSuckerState ch1 pick: {rtn}")
+
+        # ========== Consultar o status da ventosa por 10 ciclos ==========
+        count = 10
+        for i in range(count):
+            # channel 0~3 correspondem aos canais 1~4, imprimir os dois primeiros canais
+            for ch in range(2):
+                rtn, enable, done, vacuumValue, error = robot.GetAxleSuckerState(ch)
+                print(f"[{i + 1}/{count}] Channel{ch + 1}(channel={ch}) rtn={rtn}, "
+                    f"enable={enable}, done={done}, vacuumValue={vacuumValue}, error={error}")
+            time.sleep(0.5)
+            print(f"00000: {rtn}")
+
+        print(f"11111111: {rtn}")
+
+        # ========== Mover para a posição de elevação ==========
+        rtn = robot.MoveL(desc_pos=d1, tool=0, user=0, joint_pos=j1,
+                        vel=100, acc=100, ovl=100, blendR=-1, blendMode=0,
+                        exaxis_pos=ex, search=0, offset_flag=0, offset_pos=zeroOff,
+                        oacc=100, config=0, velAccParamMode=0, overSpeedStrategy=0, speedPercent=10)
+        print(f"moveL errcode:{rtn}")
+
+        # ========== Fechar todos os canais após a espera ==========
+        channel = [0, 0, 0, 0]
+        rtn = robot.SetAxleSuckerCtrl(id, channel, minPress, maxPress, 8000)
+        print(f"SetAxleSuckerCtrl(close channels): {rtn}")
+
+        # Aguardar o canal um (channel=0) libertar o objeto
+        rtn = robot.WaitAxleSuckerState(0, 6000, 0, 0)
+        print(f"WaitAxleSuckerState ch0 release: {rtn}")
+
+        # Aguardar o canal dois (channel=1) libertar o objeto
+        rtn = robot.WaitAxleSuckerState(1, 6000, 0, 0)
+        print(f"WaitAxleSuckerState ch1 release: {rtn}")
+
+        # Fechar a conexão
+        robot.CloseRPC()
+
+
+    if __name__ == "__main__":
+        main()    

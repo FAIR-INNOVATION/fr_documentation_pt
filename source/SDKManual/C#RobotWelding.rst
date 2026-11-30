@@ -151,29 +151,31 @@ Definir Tensão de Soldagem
 
 Definir Parâmetros de Oscilação
 ++++++++++++++++++++++++++++++++++
-.. versionadded:: C#SDK-V1.1.3  Web-3.8.2
     
 .. code-block:: c#
     :linenos:
 
-    /** 
-    * @brief Define os parâmetros de oscilação
+    /**
+    * @brief Definir parâmetros de oscilação
     * @param [in] weaveNum Número de configuração dos parâmetros de oscilação
-    * @param [in] weaveType Tipo de oscilação 0-Oscilação triangular plana；1-Oscilação triangular vertical tipo L；2-Oscilação circular horária；3-Oscilação circular anti-horária；4-Oscilação senoidal plana；5-Oscilação senoidal vertical tipo L；6-Oscilação triangular vertical；7-Oscilação senoidal vertical
+    * @param [in] weaveType Tipo de oscilação: 0-oscilação de onda triangular planar; 1-oscilação de onda triangular em L vertical; 2-oscilação circular no sentido horário; 3-oscilação circular no sentido anti-horário; 4-oscilação de onda senoidal planar; 5-oscilação de onda senoidal em L vertical; 6-oscilação de onda triangular vertical; 7-oscilação de onda senoidal vertical
     * @param [in] weaveFrequency Frequência de oscilação (Hz)
-    * @param [in] weaveIncStayTime Modo de espera 0-ciclo não inclui tempo de espera；1-ciclo inclui tempo de espera
+    * @param [in] weaveIncStayTime Modo de espera: 0-o ciclo não inclui tempo de espera; 1-o ciclo inclui tempo de espera
     * @param [in] weaveRange Amplitude de oscilação (mm)
     * @param [in] weaveLeftRange Comprimento da corda esquerda da oscilação triangular vertical (mm)
     * @param [in] weaveRightRange Comprimento da corda direita da oscilação triangular vertical (mm)
-    * @param [in] additionalStayTime Tempo de espera no ponto do vértice da oscilação triangular vertical (mm)
-    * @param [in] weaveLeftStayTime Tempo de espera à esquerda da oscilação (ms)
-    * @param [in] weaveRightStayTime Tempo de espera à direita da oscilação (ms)
-    * @param [in] weaveCircleRadio Razão de retorno da oscilação circular (0-100%)
-    * @param [in] weaveStationary Espera na posição de oscilação, 0-posição continua se movendo durante o tempo de espera；1-posição parada durante o tempo de espera
-    * @param [in] weaveYawAngle Ângulo de azimute da direção da oscilação (rotação em torno do eixo Z da oscilação), unidade °
-    * @return Código de erro 
+    * @param [in] additionalStayTime Tempo de permanência no ponto triangular vertical da oscilação triangular vertical (mm)
+    * @param [in] weaveLeftStayTime Tempo de permanência à esquerda da oscilação (ms)
+    * @param [in] weaveRightStayTime Tempo de permanência à direita da oscilação (ms)
+    * @param [in] weaveCircleRadio Oscilação circular-taxa de retorno (0-100%)
+    * @param [in] weaveStationary Espera da posição de oscilação: 0-a posição continua a mover-se durante o tempo de espera; 1-a posição fica estacionária durante o tempo de espera
+    * @param [in] weaveYawAngle Ângulo de azimute da direção de oscilação (rotação em torno do eixo Z de oscilação), unidade °
+    * @param [in] weaveRotAngle Ângulo de rolagem da direção de oscilação (deflexão em torno do eixo X de oscilação), unidade ° [-180-180], padrão 0
+    * @param [in] weavePendulumLength Comprimento do pêndulo da oscilação pendular, unidade mm, padrão 0 (oscilação pendular desativada)
+    * @param [in] weavePendulumAngle Ângulo do pêndulo da oscilação pendular, unidade °, padrão 0 (oscilação pendular desativada)
+    * @return Código de erro
     */
-    int WeaveSetPara(int weaveNum, int weaveType, double weaveFrequency, int weaveIncStayTime, double weaveRange, double weaveLeftRange, double weaveRightRange, int additionalStayTime, int weaveLeftStayTime, int weaveRightStayTime, int weaveCircleRadio, int weaveStationary, double weaveYawAngle, double weaveRotAngle=0);
+    public int WeaveSetPara(int weaveNum, int weaveType, double weaveFrequency, int weaveIncStayTime, double weaveRange, double weaveLeftRange, double weaveRightRange, int additionalStayTime, int weaveLeftStayTime, int weaveRightStayTime, int weaveCircleRadio, int weaveStationary, double weaveYawAngle, double weaveRotAngle = 0, double weavePendulumLength = 0, double weavePendulumAngle = 0)
 
 Exemplo de Código para Definir Parâmetros de Soldagem
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -1937,4 +1939,448 @@ Exemplo de código de retorno ao ponto zero do ciclo ao final da oscilação
         robot.NewSplineEnd();
 
         Console.WriteLine("TestSplineWeave completed");
+    }    
+
+Definição do offset em tempo real do movimento
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: c#
+    :linenos:    
+
+    /**
+    * @brief  Define o offset em tempo real do movimento
+    * @param [in] mode Sistema de coordenadas do offset; 0-sistema de coordenadas da peça; 1-sistema de coordenadas base; 2-sistema de coordenadas da ferramenta; 3-sistema de coordenadas de oscilação
+    * @param [in] offset Offset em tempo real [mm, °]
+    * @return  Código de erro
+    */
+    public int SetCartOffsetRT(int mode, DescPose offset)
+
+Exemplo de código para definir o offset em tempo real do movimento
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: c#
+    :linenos:    
+
+    public void TestSetCartOffsetRT()
+    {
+        JointPos j1 = new JointPos(-72.561f, -38.933f, 92.047f, -143.101f, -90.000f, 17.439f);
+        JointPos j2 = new JointPos(-100.211f, -44.358f, 105.565f, -151.192f, -90.007f, -10.211f);
+        DescPose d1 = new DescPose(-300.008f, 599.999f, -199.999f, -0.013f, -0.004f, 0.000f);
+        DescPose d2 = new DescPose(-0.004f, 599.977f, -200.038f, -0.017f, -0.004f, 0.000f);
+        ExaxisPos ex = new ExaxisPos(0.0f, 0.0f, 0.0f, 0.0f);
+        DescPose zeroOff = new DescPose(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+
+        bool running = true;
+
+        // Thread em segundo plano: MoveL de ida e volta para manter o robô em movimento contínuo, para que o offset em tempo real possa ser sobreposto
+        Thread motion = new Thread(() =>
+        {
+            while (running)
+            {
+                int rtn = robot.MoveL(j1, d1, 1, 0, 100, 100, 100, -1, 0, ex, 0, 0, zeroOff, 100, 0, 0, 10);
+                Console.WriteLine($"moveL errcode:{rtn}");
+                if (!running)
+                {
+                    break;
+                }
+                rtn = robot.MoveL(j2, d2, 1, 0, 100, 100, 100, -1, 0, ex, 0, 0, zeroOff, 100, 0, 0, 10);
+                Console.WriteLine($"moveL errcode:{rtn}");
+            }
+        });
+        motion.IsBackground = true;
+        motion.Start();
+
+        // Thread da UI: caixa de entrada para o valor de offset y (mm), Enter para enviar; Cancelar/fechar a caixa para encerrar o teste
+        while (true)
+        {
+            string input = Interaction.InputBox("Please input offset y value (mm):",
+                "SetCartOffsetRT Offset em tempo real (mode=1 sistema de coordenadas base)", "0");
+            if (string.IsNullOrEmpty(input))
+            {
+                break;
+            }
+
+            double inputVal;
+            if (double.TryParse(input, out inputVal))
+            {
+                DescPose offsetPos = new DescPose(0, 0, 0, 0, 0, 0);
+                offsetPos.tran.y = (float)inputVal;
+                int ret = robot.SetCartOffsetRT(1, offsetPos);
+                Console.WriteLine($"SetCartOffsetRT y={inputVal} rtn is {ret}");
+            }
+            else
+            {
+                MessageBox.Show("Invalid number!", "SetCartOffsetRT");
+            }
+        }
+
+        // Fim: primeiro zerar o offset, depois parar o movimento de ida e volta
+        int clearRtn = robot.SetCartOffsetRT(1, new DescPose(0, 0, 0, 0, 0, 0));
+        Console.WriteLine($"SetCartOffsetRT clear rtn is {clearRtn}");
+        running = false;
+        for (int i = 0; i < 100 && motion.IsAlive; i++)
+        {
+            Thread.Sleep(100);
+        }
+    }
+
+Definição do tipo de soldagem
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: c#
+    :linenos:    
+
+    /**
+    * @brief Define o tipo de soldagem
+    * @param [in] type 0-soldagem a arco; 1-soldagem a laser
+    * @return Código de erro
+    */
+    public int SetWeldType(int type)
+
+Definição do fabricante da máquina de solda
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: c#
+    :linenos:    
+
+    /**
+    * @brief Define o fabricante da máquina de solda
+    * @param [in] value 101-Megmeet; 102-OTC; 103-Panasonic; 104-Miller; 1001-everlast soldagem a laser
+    * @return Código de erro
+    */
+    public int SetWeldCompany(int value)
+
+Definição da velocidade de alimentação do arame
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: c#
+    :linenos:    
+
+    /**
+    * @brief Define a velocidade de alimentação do arame
+    * @param [in] io_type 0-IO; 1-UDP; 2-modbusTCP
+    * @param [in] status Valor da velocidade de alimentação do arame
+    * @return Código de erro
+    */
+    public int SetWeldWFS(int io_type, double status)
+
+Definição do comprimento do arco de soldagem
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: c#
+    :linenos:    
+
+    /**
+    * @brief Define o comprimento do arco de soldagem
+    * @param [in] io_type 0-IO; 1-UDP; 2-modbusTCP
+    * @param [in] status Comprimento do arco
+    * @return Código de erro
+    */
+    public int SetWeldArcLen(int io_type, int status)
+
+Definição do valor de controle do arco
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: c#
+    :linenos:    
+
+    /**
+    * @brief Define o valor de controle do arco
+    * @param [in] io_type 0-IO; 1-UDP; 2-modbusTCP
+    * @param [in] status Valor de controle do arco
+    * @return Código de erro
+    */
+    public int SetWeldArcCtrl(int io_type, int status)
+
+Definição do número do slot do programa
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: c#
+    :linenos:    
+
+    /**
+    * @brief Define o número do slot do programa
+    * @param [in] io_type 0-IO; 1-UDP; 2-modbusTCP
+    * @param [in] status Valor do número do slot do programa
+    * @return Código de erro
+    */
+    public int SetWeldSlot(int io_type, int status)
+
+Definição de "proibição de soldagem"
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: c#
+    :linenos:    
+
+    /**
+    * @brief Define o DO "proibição de soldagem"
+    * @param [in] io_type 0-IO; 1-UDP; 2-modbusTCP
+    * @param [in] status 0-desativar "proibição de soldagem"; 1-ativar "proibição de soldagem"
+    * @return Código de erro
+    */
+    public int SetWeldDisable(int io_type, int status)
+
+Definição do número de sequência da palavra de controle personalizada UDP da velocidade de alimentação do arame
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: c#
+    :linenos:    
+
+    /**
+    * @brief Define o número de sequência da palavra de controle personalizada UDP da velocidade de alimentação do arame
+    * @param [in] udpNum Número de sequência da palavra de controle personalizada UDP, padrão 44
+    * @return Código de erro
+    */
+    public int SetweldWFSUdpNum(int udpNum)
+
+Definição do número de sequência da palavra de controle personalizada UDP do comprimento do arco
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: c#
+    :linenos:    
+
+    /**
+    * @brief Define o número de sequência da palavra de controle personalizada UDP do comprimento do arco
+    * @param [in] udpNum Número de sequência da palavra de controle personalizada UDP, padrão 45
+    * @return Código de erro
+    */
+    public int SetWeldArcLenUdpNum(int udpNum)
+
+Definição do número de sequência da palavra de controle personalizada UDP do controle do arco
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: c#
+    :linenos:    
+
+    /**
+    * @brief Define o número de sequência da palavra de controle personalizada UDP do controle do arco
+    * @param [in] udpNum Número de sequência da palavra de controle personalizada UDP, padrão 46
+    * @return Código de erro
+    */
+    public int SetWeldArcCtrlUdpNum(int udpNum)
+
+Definição do número de sequência da palavra de controle personalizada UDP do número do slot do programa
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: c#
+    :linenos:    
+
+    /**
+    * @brief Define o número de sequência da palavra de controle personalizada UDP do número do slot do programa
+    * @param [in] udpNum Número de sequência da palavra de controle personalizada UDP, padrão 47
+    * @return Código de erro
+    */
+    public int SetWeldSlotUdpNum(int udpNum)
+
+Definição do número de sequência DO estendido UDP de "proibição de soldagem"
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: c#
+    :linenos:    
+
+    /**
+    * @brief Define o número de sequência DO estendido UDP de "proibição de soldagem"
+    * @param [in] DONum Número de sequência DO estendido UDP, padrão 18
+    * @return Código de erro
+    */
+    public int SetWeldDisableExtDoNum(int DONum)
+
+Definição do número de sequência DI estendido UDP de "estado sinérgico"
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: c#
+    :linenos:    
+
+    /**
+    * @brief Define o número de sequência DI estendido UDP de "estado sinérgico"
+    * @param [in] DINum Número de sequência DI estendido UDP, padrão -1 não ativado
+    * @return Código de erro
+    */
+    public int SetWeldSynStateExtDINum(int DINum)
+
+Exemplo de código de definição da máquina de solda
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: c#
+    :linenos:    
+
+    public void TestWeldSetParam()
+    {
+
+        JointPos j1 = new JointPos(-115.844, -49.503, 92.747, -133.077, -89.998, -25.868);
+        JointPos j2 = new JointPos(-149.585, -45.684, 82.489, -126.665, -90.092, -59.608);
+        DescPose d1 = new DescPose(198.357, 643.556, 103.910, 179.851, 0.075, 0.023);
+        DescPose d2 = new DescPose(565.183, 449.906, 118.825, 179.849, 0.074, 0.023);
+
+        //JointPos j1 = new JointPos(-143.902, -59.161, 101.339, -130.844, -90.116, -56.026);
+        //JointPos j2 = new JointPos(-112.507, -77.118, 129.920, -141.195, -89.783, -24.639);
+        //DescPose d1 = new DescPose(436.675, 437.436, 148.030, 178.907, 0.265, 1.550);
+        //DescPose d2 = new DescPose(75.368, 437.428, 148.031, 178.907, 0.265, 1.549);
+        ExaxisPos ex = new ExaxisPos(0.0f, 0.0f, 0.0f, 0.0f);
+        DescPose zeroOff = new DescPose(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+
+        int rtn;
+        // 1) Selecionar soldagem a arco e máquina de solda Miller; depois io_type=1 envia pelo link UDP
+        rtn = robot.SetWeldType(0);                 // 0-soldagem a arco; 1-soldagem a laser
+        Console.WriteLine($"SetWeldType(soldagem a arco): {rtn}");
+        rtn = robot.SetWeldCompany(104);            // 104-Miller
+        Console.WriteLine($"SetWeldCompany(Miller): {rtn}");
+        rtn = robot.ExtDevLoadUDPDriver();          // Estabelecer a comunicação periférica UDP do robô
+        Console.WriteLine($"ExtDevLoadUDPDriver: {rtn}");
+        Thread.Sleep(2000);
+
+        rtn = robot.MoveL(j1, d1, 0, 0, 100, 100, 100, -1, 0, ex, 0, 0, zeroOff, 100, 0, 0, 10);
+        Console.WriteLine($"moveL errcode:{rtn}");
+
+        // 2) Palavras de controle padrão 44~47 → D242~D245
+        rtn = robot.SetweldWFSUdpNum(44);
+        Console.WriteLine($"SetweldWFSUdpNum(44): {rtn}");
+        rtn = robot.SetWeldArcLenUdpNum(45);
+        Console.WriteLine($"SetWeldArcLenUdpNum(45): {rtn}");
+        rtn = robot.SetWeldArcCtrlUdpNum(46);
+        Console.WriteLine($"SetWeldArcCtrlUdpNum(46): {rtn}");
+        rtn = robot.SetWeldSlotUdpNum(47);
+        Console.WriteLine($"SetWeldSlotUdpNum(47): {rtn}");
+        Thread.Sleep(3000);
+
+        rtn = robot.SetWeldWFS(1, 300.0);           // Velocidade de alimentação do arame 300 (double)
+        Console.WriteLine($"SetWeldWFS(300): {rtn}");
+        rtn = robot.SetWeldArcLen(1, 0);            // Comprimento do arco 0 (500 é o valor médio)
+        Console.WriteLine($"SetWeldArcLen(0): {rtn}");
+        rtn = robot.SetWeldArcCtrl(1, 25);          // Controle do arco 25 (valor padrão)
+        Console.WriteLine($"SetWeldArcCtrl(25): {rtn}");
+        rtn = robot.SetWeldSlot(1, 1);              // Número do slot do programa 1
+        Console.WriteLine($"SetWeldSlot(1): {rtn}");
+        Console.WriteLine(">>> Confirme se o PLC D242~D245 foi atualizado para 300/0/25/1");
+        Thread.Sleep(3000);
+
+        rtn = robot.MoveL(j2, d2, 0, 0, 100, 100, 100, -1, 0, ex, 0, 0, zeroOff, 100, 0, 0, 10);
+        Console.WriteLine($"moveL errcode:{rtn}");
+
+        // 3) Alterar as palavras de controle personalizadas para 48~51 → D246~D249
+        rtn = robot.SetweldWFSUdpNum(48);
+        Console.WriteLine($"SetweldWFSUdpNum(48): {rtn}");
+        rtn = robot.SetWeldArcLenUdpNum(49);
+        Console.WriteLine($"SetWeldArcLenUdpNum(49): {rtn}");
+        rtn = robot.SetWeldArcCtrlUdpNum(50);
+        Console.WriteLine($"SetWeldArcCtrlUdpNum(50): {rtn}");
+        rtn = robot.SetWeldSlotUdpNum(51);
+        Console.WriteLine($"SetWeldSlotUdpNum(51): {rtn}");
+        Thread.Sleep(3000);
+        // 4) Escrever o mesmo grupo de palavras de controle (48~51) por 10 ciclos consecutivos: cada um dos 4 valores +1 por ciclo, intervalo de 2 segundos, para o PLC observar D246~D249
+        for (int i = 1; i <= 10; i++)
+        {
+            double wfs = 350.0 + i;
+            int arcLen = 10 + i;
+            int arcCtrl = 30 + i;
+            int slot = 1 + (i - 1) % 8;             // Faixa do número do slot 1~8, retorna ao início quando excedido
+
+            rtn = robot.SetWeldWFS(1, wfs);
+            rtn = robot.SetWeldArcLen(1, arcLen);
+            rtn = robot.SetWeldArcCtrl(1, arcCtrl);
+            rtn = robot.SetWeldSlot(1, slot);
+
+            Console.WriteLine($">>> [{i}/10] D246~D249 devem ser atualizados para {wfs}/{arcLen}/{arcCtrl}/{slot}");
+            Thread.Sleep(500);
+        }
+
+        rtn = robot.MoveL(j1, d1, 0, 0, 100, 100, 100, -1, 0, ex, 0, 0, zeroOff, 100, 0, 0, 10);
+        Console.WriteLine($"moveL errcode:{rtn}");
+        // 5) Proibição de soldagem: o número de sequência DO estendido padrão é 18, correspondendo ao bit 2 de D257
+        rtn = robot.SetWeldDisableExtDoNum(18);
+        Console.WriteLine($"SetWeldDisableExtDoNum(18): {rtn}");
+        rtn = robot.SetWeldDisable(1, 1);
+        Console.WriteLine($"SetWeldDisable(1): {rtn}");
+        Console.WriteLine(">>> Confirme se o PLC D257.2 foi definido como 1 e retornará automaticamente para 0 após 5 segundos");
+        Thread.Sleep(1500);
+        rtn = robot.SetWeldDisable(1, 0);
+        Console.WriteLine($"SetWeldDisable(0): {rtn}");
+        rtn = robot.MoveL(j2, d2, 0, 0, 100, 100, 100, -1, 0, ex, 0, 0, zeroOff, 100, 0, 0, 10);
+        Console.WriteLine($"moveL errcode:{rtn}");
+    }
+
+Obtenção do "estado sinérgico"
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: c#
+    :linenos:    
+
+    /**
+    * @brief Obtém o "estado sinérgico"
+    * @param [in] io_type 0-IO; 1-UDP; 2-modbusTCP
+    * @param [out] synState 0-não sinérgico; 1-sinérgico
+    * @return Código de erro
+    */
+    public int GetWeldSynState(int io_type, ref int synState)
+
+Definição do número de sequência da palavra de estado personalizada UDP da "velocidade de alimentação do arame"
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: c#
+    :linenos:    
+
+    /**
+    * @brief Define o número de sequência da palavra de estado personalizada UDP da "velocidade de alimentação do arame"
+    * @param [in] udpNum Número de sequência da palavra de estado personalizada UDP, padrão 47
+    * @return Código de erro
+    */
+    public int SetWeldWfsFeedbackUdpNum(int udpNum)
+
+Obtenção do valor atual da "velocidade de alimentação do arame"
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: c#
+    :linenos:    
+
+    /**
+    * @brief Obtém o valor atual da "velocidade de alimentação do arame"
+    * @param [in] io_type 0-IO; 1-UDP; 2-modbusTCP
+    * @param [out] weldWfsFdbk Velocidade de alimentação do arame atual
+    * @return Código de erro
+    */
+    public int GetWeldWfsFeedback(int io_type, ref double weldWfsFdbk)
+
+Exemplo de código de impressão da retroalimentação da máquina de solda
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: c#
+    :linenos:    
+
+    public void TestWeldFeedback()
+    {
+        int rtn;
+
+        rtn = robot.SetWeldType(0);                 // 0-soldagem a arco; 1-soldagem a laser
+        Console.WriteLine($"SetWeldType(soldagem a arco): {rtn}");
+        rtn = robot.SetWeldCompany(104);            // 104-Miller
+        Console.WriteLine($"SetWeldCompany(Miller): {rtn}");
+        rtn = robot.ExtDevLoadUDPDriver();          // Estabelecer a comunicação periférica UDP do robô
+        Console.WriteLine($"ExtDevLoadUDPDriver: {rtn}");
+        rtn = robot.SetWeldSynStateExtDINum(0);  // Definir o DI para o estado sinérgico
+        Console.WriteLine($"SetWeldSynStateExtDINum: {rtn}");
+        rtn = robot.SetWeldWfsFeedbackUdpNum(47);  // Definir o número de sequência da palavra de estado UDP para a retroalimentação da velocidade de alimentação do arame
+        Console.WriteLine($"SetWeldWfsFeedbackUdpNum(47): {rtn}");
+        Thread.Sleep(3000);
+        ROBOT_STATE_PKG pkg = new ROBOT_STATE_PKG();
+        int count = 10;
+        for (int i = 0; i < count; i++)
+        {
+            int stateRtn = robot.GetRobotRealTimeState(ref pkg);
+
+            double wfs = 0;
+            int wfsRtn = robot.GetWeldWfsFeedback(1, ref wfs);      // io_type=1 UDP
+
+            int synState = -1;
+            int synRtn = robot.GetWeldSynState(1, ref synState);    // io_type=1 UDP
+
+            int mainCode = 0;
+            int subCode = 0;
+            int errRtn = robot.GetRobotErrorCode(ref mainCode, ref subCode);
+
+            Console.WriteLine($"[{i}] Tensão={pkg.weldVoltage:F2}V Corrente={pkg.weldCurrent:F2}A " +
+                $"VelocidadeAlimentaçãoArame={wfs:F2}(rtn={wfsRtn}) Sinérgico={synState}(rtn={synRtn}) " +
+                $"FalhaPrincipal={mainCode} FalhaSec={subCode}(rtn={errRtn}) EstadoRtn={stateRtn}");
+
+            Thread.Sleep(500);
+        }
     }    

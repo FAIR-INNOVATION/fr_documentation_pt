@@ -1122,6 +1122,65 @@ Quando o valor é positivo, o ponto esquerdo se inclina para a direção de avan
 
 .. centered:: Figura 9.5-26-6 Oscilação em Dente de Serra (esquerda) Oscilação em Dente de Serra Inclinado (direita)
 
+Função de oscilação da tocha
+************************************************************************
+
+Visão geral
+""""""""""""""""""""""""""""""""""""
+
+**Oscilação da tocha**: Enquanto a ferramenta se move para frente como um todo, a extremidade executa um movimento alternativo regular em torno de um ponto fixo. Como mostrado na figura abaixo: enquanto a extremidade avança ao longo do eixo X, ela executa um movimento de oscilação no plano YZ, onde L é a distância do ponto terminal da ferramenta para trás ao longo do eixo, theta é o ângulo entre a posição de oscilação esquerda/direita e a posição inicial, e a linha vermelha é a trajetória de movimento do ponto central da ferramenta durante a oscilação.
+
+.. note:: Nota: a oscilação da tocha não é aplicável à função de rastreamento de arco.
+
+.. image:: coding/640.png
+   :width: 2in
+   :align: center
+
+.. centered:: Figura 9.5-26-7 Esquema da oscilação da tocha
+
+Procedimento de operação
+""""""""""""""""""""""""""""""""""""""""""""""""""""""""
+
+**Step1**: Clique em "Programa de ensino" -> "Programação de programa" -> instrução "Oscilação" e defina os parâmetros de oscilação da tocha de acordo com as necessidades reais.
+
+.. image:: coding/641.png
+   :width: 4in
+   :align: center
+
+.. centered:: Figura 9.5-26-8 Configuração dos parâmetros de oscilação da tocha
+
+**Step2**: Clique em "Programa de ensino" -> "Programação de programa" -> instrução "Oscilação", clique em sequência em "Início da oscilação" e "Fim da oscilação" e clique no botão "Adicionar" para concluir a configuração da instrução de oscilação. Em seguida, clique em "Aplicar" para adicionar a instrução de oscilação ao programa lua.
+
+.. image:: coding/642.png
+   :width: 4in
+   :align: center
+
+.. centered:: Figura 9.5-26-9 Configuração da instrução de oscilação
+
+**Step3**: Ajuste manualmente a ordem das instruções para o programa lua com apenas oscilação da tocha.
+
+.. image:: coding/643.png
+   :width: 4in
+   :align: center
+
+.. centered:: Figura 9.5-26-10 Programa lua de oscilação da tocha
+
+**Step4**: Clique novamente em "Programa de ensino" -> "Programação de programa" -> instrução "Oscilação", clique em sequência em "Início gradual da oscilação" e "Fim gradual da oscilação", onde o modo gradual pode ser selecionado como "Oscilação" ou "Oscilação + Velocidade de avanço", e clique no botão "Adicionar" para concluir a configuração da instrução de oscilação gradual. Em seguida, clique em "Aplicar" para adicionar a instrução de oscilação gradual ao programa lua.
+
+.. image:: coding/644.png
+   :width: 4in
+   :align: center
+
+.. centered:: Figura 9.5-26-11 Configuração da oscilação gradual
+
+**Step5**: Ajuste manualmente a ordem das instruções para o programa lua com oscilação gradual da tocha.
+
+.. image:: coding/645.png
+   :width: 4in
+   :align: center
+
+.. centered:: Figura 9.5-26-12 Programa lua de oscilação gradual da tocha
+
 Comando de Reprodução de Trajetória
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++
 

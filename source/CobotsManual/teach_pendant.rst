@@ -206,3 +206,16 @@ Função Personalizada das Teclas F1-F4
 4. **Função Alternar Habilitação**: Após configurar esta função, pressionar a tecla F correspondente alternará o estado de habilitação atual.
    
 5. **Iniciar Programa Lua**: Após configurar esta função e definir um programa Lua, pressionar a tecla F correspondente fará com que o robô execute automaticamente o programa Lua definido, desde que esteja no modo automático.
+
+Configuração de habilitação de três posições do teach pendant
+----------------------------------------------------------------------------------
+
+A função de habilitação do teach pendant adiciona um interruptor de configuração de habilitação de três posições do teach pendant. Quando o teach pendant é habilitado, a função de habilitação de três posições é habilitada por padrão, e o usuário também pode optar por desativar essa função.
+
+Quando a habilitação de três posições do teach pendant está ativada, no modo manual o botão de habilitação de três posições deve estar na posição central para que o robô execute a habilitação.
+
+.. image:: teach_pendant/015.png
+   :width: 6in
+   :align: center
+   
+.. centered:: Figura 16.5‑1 Configuração de habilitação de três posições do teach pendant

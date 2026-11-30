@@ -953,3 +953,78 @@ Exemplo de Código para Obter Coordenadas por ID
 
         return 0;
     }
+
+Obtenção do modelo de compensação DH do robô
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Obtém o modelo de compensação DH do robô
+    * @param [out] mode 0-DH1.0; 1-DH2.0
+    * @return Código de erro
+    */
+    public int GetDHCompenMode(ref int mode)
+
+Obtenção dos parâmetros DH2.0 do robô
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: c#
+    :linenos:
+
+    /**
+    * @brief Obtém os parâmetros DH2.0 do robô
+    * @param [out] d Deslocamento do elo (mm)
+    * @param [out] a Comprimento do elo (mm)
+    * @param [out] alpha Ângulo de torção do elo (°)
+    * @param [out] beta Ângulo de deflexão do elo (°)
+    * @param [out] theta Posição zero da junta (°)
+    * @return Código de erro
+    */
+    public int GetDHAllParam(ref double[] d, ref double[] a, ref double[] alpha, ref double[] beta, ref double[] theta)
+
+Exemplo de código para obter o modelo de compensação DH e os parâmetros DH2.0 do robô
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+.. code-block:: c#
+    :linenos:
+
+    public void TestGetRobotDHParam()
+    {
+        int compenMode = 0;
+        int rtn = robot.GetDHCompenMode(ref compenMode);
+        Console.WriteLine($"GetDHCompenMode rtn is {rtn}, compenMode is {compenMode}");
+
+        if (rtn != 0)
+        {
+            return;
+        }
+
+        if (compenMode == 0)
+        {
+            double[] dh = new double[6];
+            rtn = robot.GetDHCompensation(ref dh);
+            Console.WriteLine($"GetDHCompensation rtn is {rtn}");
+            Console.WriteLine($"dh is: {dh[0]} {dh[1]} {dh[2]} {dh[3]} {dh[4]} {dh[5]}");
+        }
+        else if (compenMode == 1)
+        {
+            double[] d = new double[6];
+            double[] a = new double[6];
+            double[] alpha = new double[6];
+            double[] beta = new double[6];
+            double[] theta = new double[6];
+            rtn = robot.GetDHAllParam(ref d, ref a, ref alpha, ref beta, ref theta);
+            Console.WriteLine($"GetDHAllParam rtn is {rtn}");
+            Console.WriteLine($"GetDHAllParam d     {d[0]} {d[1]} {d[2]} {d[3]} {d[4]} {d[5]}");
+            Console.WriteLine($"GetDHAllParam a     {a[0]} {a[1]} {a[2]} {a[3]} {a[4]} {a[5]}");
+            Console.WriteLine($"GetDHAllParam alpha {alpha[0]} {alpha[1]} {alpha[2]} {alpha[3]} {alpha[4]} {alpha[5]}");
+            Console.WriteLine($"GetDHAllParam beta  {beta[0]} {beta[1]} {beta[2]} {beta[3]} {beta[4]} {beta[5]}");
+            Console.WriteLine($"GetDHAllParam theta {theta[0]} {theta[1]} {theta[2]} {theta[3]} {theta[4]} {theta[5]}");
+        }
+        else
+        {
+            Console.WriteLine($"GetDHCompenMode unknown mode: {compenMode}");
+        }
+    }    

@@ -984,3 +984,78 @@ Exemplo de Código de Sistemas de Coordenadas e Carga do Robô
         robot.CloseRPC();
         return 0;
     }
+
+Obtenção do modelo de compensação DH do robô
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Obtém o modelo de compensação DH do robô
+    * @param [out] mode 0-DH1.0; 1-DH2.0
+    * @return Código de erro
+    */
+    errno_t GetDHCompenMode(int& mode);
+
+Obtenção dos parâmetros DH2.0 do robô
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    /**
+    * @brief Obtém os parâmetros DH2.0 do robô
+    * @param [out] d Deslocamento do elo (mm)
+    * @param [out] a Comprimento do elo (mm)
+    * @param [out] alpha Ângulo de torção do elo (°)
+    * @param [out] beta Ângulo de deflexão do elo (°)
+    * @param [out] theta Posição zero da junta (°)
+    * @return Código de erro
+    */
+    errno_t GetDHAllParam(double d[6], double a[6], double alpha[6], double beta[6], double theta[6]);
+
+Exemplo de código para obter o modelo de compensação DH e os parâmetros DH2.0 do robô
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    
+.. code-block:: c++
+    :linenos:
+
+    int TestGetRobotDHParam()
+    {
+        ROBOT_STATE_PKG pkg = {};
+        FRRobot robot;
+        robot.LoggerInit();
+        robot.SetLoggerLevel(1);
+        robot.SetReConnectParam(true, 30000, 500);
+        int rtn = robot.RPC("192.168.58.2");
+        if (rtn != 0)
+        {
+            return -1;
+        }
+        int compenMode = 0;
+        robot.GetDHCompenMode(compenMode);
+        printf("GetDHCompenMode %d\n", compenMode);
+        if (compenMode == 0)
+        {
+            double dh[6] = { 0 };
+            int retval = 0;
+            retval = robot.GetDHCompensation(dh);
+            cout << "retval is: " << retval << endl;
+            cout << "dh is: " << dh[0] << " " << dh[1] << " " << dh[2] << " " << dh[3] << " " << dh[4] << " " << dh[5] << endl;
+        }
+        else if (compenMode == 1)
+        {
+            double d[6] = { 0.0 }, a[6] = { 0.0 }, alpha[6] = { 0.0 }, beta[6] = { 0.0 }, theta[6] = { 0.0 };
+            robot.GetDHAllParam(d, a, alpha, beta, theta);
+            printf("GetDHAllParam d   %f %f %f %f %f %f\n", d[0], d[1], d[2], d[3], d[4], d[5]);
+            printf("GetDHAllParam a   %f %f %f %f %f %f\n", a[0], a[1], a[2], a[3], a[4], a[5]);
+            printf("GetDHAllParam alpha   %f %f %f %f %f %f\n", alpha[0], alpha[1], alpha[2], alpha[3], alpha[4], alpha[5]);
+            printf("GetDHAllParam beta   %f %f %f %f %f %f\n", beta[0], beta[1], beta[2], beta[3], beta[4], beta[5]);
+            printf("GetDHAllParam theta   %f %f %f %f %f %f\n", theta[0], theta[1], theta[2], theta[3], theta[4], theta[5]);
+        }
+        robot.Sleep(1000);
+        robot.CloseRPC();
+        robot.Sleep(1000);
+        return 0;
+    }    

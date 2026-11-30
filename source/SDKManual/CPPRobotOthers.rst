@@ -814,11 +814,13 @@ Atualização por upload do pacote de backup de dados
     :linenos:
 
     /**
-    * @brief Atualização por upload do pacote de backup de dados
-    * @param [in] filePath Caminho do arquivo do pacote de backup de dados a ser enviado; D://zUP/fr_user_data.tar.gz
+    * @brief Upload e atualização do pacote de backup de dados
+    * @param [in] filePath Caminho do arquivo do pacote de backup de dados a ser carregado; D://zUP/fr_user_data.tar.gz
+    * @param [in] isSafetyParamUpgrade Se deve atualizar os parâmetros de configuração de segurança
+    * @param [in] pwd Senha de segurança
     * @return Código de erro
     */
-    errno_t DataPackageUpgrade(std::string filePath);
+    errno_t DataPackageUpgrade(std::string filePath, bool isSafetyParamUpgrade = false, std::string pwd = "");
     
 Obter a porcentagem de progresso da atualização do pacote de backup de dados
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -852,9 +854,8 @@ Exemplo de código para atualização por upload do pacote de backup de dados e 
         }
         robot.SetReConnectParam(true, 30000, 500);
         robot.Sleep(200);
-        rtn = robot.DataPackageUpgrade("D://zUP/upgrade/FR5/fr_user_data.tar.gz");
+        rtn = robot.DataPackageUpgrade("D://zUP/upgrade/FR5/fr_user_data.tar.gz", true, "12345678");
         printf("robot DataPackageUpgrade rtn is %d\n", rtn);
-        
         int upgradeProgress = 0;
         while (upgradeProgress < 100)
         {
@@ -864,4 +865,4 @@ Exemplo de código para atualização por upload do pacote de backup de dados e 
         }
         robot.CloseRPC();
         return 0;
-    }    
+    } 
