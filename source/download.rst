@@ -148,6 +148,18 @@ Certificados de Robôs:
      - ✅
      - :download:`Download <_static/_doc/Functional safety certification.pdf>`
 
+   * - **Certificado de segurança cibernética**
+     - ✅
+     - ✅
+     - ✅
+     - ✅
+     - ✅
+     - ✅
+     - ✅
+     - ✅
+     - ✅
+     - :download:`Baixar <_static/_doc/Cybersecurity_Certificate.pdf>`
+
    * - **Certificados KCs**
      - ✅
      - ✅
