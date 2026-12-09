@@ -1937,7 +1937,7 @@ Ao instalar o robô em uma base de montagem, use 4 parafusos M8 com resistência
 
 	.. centered:: Figura 3.4-7 Base de Montagem para Requisitos Altos - Modelo FR5
 
-Requisitos de Instalação do Braço do Robô FR10, FR16
+Requisitos de Instalação do Braço do Robô FR5-WML, FR10, FR16
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 Ao instalar o robô em uma base de montagem, use 4 parafusos M8 com resistência não inferior a classe 8.8 para fixá-lo. Os parafusos devem ser apertados com um torque de no mínimo 25 Nm. Recomenda-se o uso de dois furos de pino de φ8mm na base, combinados com pinos, para posicionar o robô, aumentando a precisão da instalação e evitando o movimento devido a colisões. Quando o robô tem altos requisitos de precisão de operação, certifique-se de adicionar pinos para posicioná-lo.
@@ -1946,7 +1946,7 @@ Ao instalar o robô em uma base de montagem, use 4 parafusos M8 com resistência
 	:align: center
 	:width: 6in
 
-.. centered:: Figura 3.4-8 Dimensões de Instalação do Robô Colaborativo Modelo FR10, FR16
+.. centered:: Figura 3.4-8 Dimensões de Instalação do Robô Colaborativo Modelo FR5-WML, FR10, FR16
 	
 .. important:: 
 	Recomendam-se as seguintes bases de montagem para diferentes cenários de aplicação:
@@ -1957,7 +1957,7 @@ Ao instalar o robô em uma base de montagem, use 4 parafusos M8 com resistência
 		:align: center
 		:width: 3in
 
-	.. centered:: Figura 3.4-9 Base de Montagem para Requisitos Baixos - Modelo FR10, FR16
+	.. centered:: Figura 3.4-9 Base de Montagem para Requisitos Baixos - Modelo FR5-WML, FR10, FR16
 
 	(II) Para cenários com velocidade de movimento relativamente rápida, velocidade de operação mais alta e requisitos de precisão elevados, recomenda-se a seguinte base de montagem, fixando o robô em um chão firme:
 
@@ -1965,7 +1965,7 @@ Ao instalar o robô em uma base de montagem, use 4 parafusos M8 com resistência
 		:align: center
 		:width: 3in
 
-	.. centered:: Figura 3.4-10 Base de Montagem para Requisitos Altos - Modelo FR10, FR16
+	.. centered:: Figura 3.4-10 Base de Montagem para Requisitos Altos - Modelo FR5-WML, FR10, FR16
 
 Requisitos de Instalação do Braço do Robô FR20, FR30
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
